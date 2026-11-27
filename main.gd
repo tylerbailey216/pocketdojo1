@@ -1,17 +1,16 @@
 extends Control
 
 const RoomStage = preload("res://room_stage.gd")
-const PANTHER_STAGE = preload("res://art/panther_stage.png")
 const PALETTES = [Color("#bc9aff"), Color("#f3c46b"), Color("#83d7ff"), Color("#f7a6bf")]
 const Bout = preload("res://bout.gd")
 const SAVE = "user://fighter_profile.cfg"
 const ROSTER = ["Office", "Panther", "Blue Guard", "Pink"]
 const STYLES = ["Fast striker", "Power striker", "Long reach", "All-rounder"]
 const ART = [
-	preload("res://art/office.jpg"),
-	preload("res://art/panther.jpg"),
-	preload("res://art/blue.jpg"),
-	preload("res://art/pink.jpg"),
+	preload("res://art/office_stage.webp"),
+	preload("res://art/panther_stage.png"),
+	preload("res://art/blue_stage.webp"),
+	preload("res://art/pink_stage.webp"),
 ]
 
 var profile = ConfigFile.new()
@@ -95,17 +94,6 @@ func bar(parent: Container, value: float, maximum: float, tint: Color) -> Progre
 	parent.add_child(meter)
 	return meter
 
-func stage_art(index: int) -> Texture2D:
-	if index == 1:
-		return PANTHER_STAGE
-	if index != 3:
-		return ART[index]
-	var crop := AtlasTexture.new()
-	crop.atlas = ART[index]
-	crop.region = Rect2(276, 0, 369, 1024)
-	crop.filter_clip = true
-	return crop
-
 func button(parent: Container, caption: String, callback: Callable, primary := false) -> Button:
 	var item := Button.new()
 	item.text = caption
@@ -133,8 +121,7 @@ func show_home(message: String = "") -> void:
 	label(layout, "%s  ·  %s  ·  %s" % [ROSTER[fighter_index], STYLES[fighter_index], mood], 17)
 	var stage := RoomStage.new()
 	stage.accent = accent
-	stage.art = stage_art(fighter_index)
-	stage.cutout = fighter_index == 1
+	stage.art = ART[fighter_index]
 	layout.add_child(stage)
 	label(layout, "%s XP     /     %s of 3 Energy" % [xp, energy], 19)
 	bar(layout, energy, 3, accent)
@@ -181,23 +168,18 @@ func start_bout() -> void:
 	clear_screen()
 	label(layout, "CPU Bout", 34)
 	label(layout, "%s vs. %s" % [ROSTER[fighter_index], ROSTER[cpu_index]], 18)
-	var lineup := HBoxContainer.new()
-	lineup.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	layout.add_child(lineup)
-	for index in [fighter_index, cpu_index]:
-		var stage := RoomStage.new()
-		stage.accent = PALETTES[index]
-		stage.art = stage_art(index)
-		stage.cutout = index == 1
-		stage.custom_minimum_size.y = 280
-		stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lineup.add_child(stage)
+	var arena := RoomStage.new()
+	arena.accent = accent
+	arena.art = ART[fighter_index]
+	arena.rival_art = ART[cpu_index]
+	arena.bout = bout
+	layout.add_child(arena)
 	var health := HBoxContainer.new()
 	layout.add_child(health)
 	player_health = bar(health, 100, 100, accent)
 	rival_health = bar(health, 100, 100, PALETTES[cpu_index])
-	readout = label(layout, "", 21)
-	readout.custom_minimum_size.y = 140
+	readout = label(layout, "", 18)
+	readout.custom_minimum_size.y = 106
 	controls = HBoxContainer.new()
 	layout.add_child(controls)
 	for action in ["Back", "Step", "Guard", "Quick", "Heavy"]:

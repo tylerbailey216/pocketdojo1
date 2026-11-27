@@ -42,3 +42,7 @@ Web publishing pass: local single-threaded export and headless Chrome startup pa
 ## Fighter Room visual pass
 
 The portrait design targets 480 × 854 and expands with the viewport. The Fighter Room uses a palette per fighter, an energy meter, energy-based mood labels, and a prominent Train action. CPU bouts have separate themed stage panels and live health bars. Panther uses an isolated stage sprite with a subtle breathing loop. The remaining fighters use their reference illustrations in stage panels, with Pink cropped to the front view. Original reference files remain in the project. Pose animation, rotation, and real phone testing are future work.
+
+## Stage art and combat feedback
+
+Office, Panther, Blue Guard, and Pink now use transparent stage sprites in the Fighter Room and in bouts. The original reference sheets are retained as source art. CPU bouts share an arena. Spacing follows the existing range rules, attacks lean forward, guards show an arc, and damage triggers a flash and recoil. Combat still uses the same fixed-tick rules and front-facing art. Dedicated combat poses and sprite turnarounds are future work.
