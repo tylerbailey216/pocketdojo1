@@ -26,6 +26,16 @@ One round lasts up to 45 seconds. A knockout ends the round early. The higher HP
 
 ## Art direction
 
+The CPU arena now uses separate transparent combat cutouts for all four fighters, a Blender-rendered moon-gate dojo, animated spacing and breathing, windup rings, attack trails, guard arcs, impact sparks/recoil, and live health bars. These are 2D cutout animations driven by combat state. The Fighter Room retains its palette, mood, energy meter, and home stage sprites; original reference sheets remain in art/.
+
+The editable stage is `source_art/moon_dojo.blend`. Rebuild its render with Blender 5.2:
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe' --background --python tools/create_dojo.py
+```
+
+The `.blend` is excluded from Godot importing through `source_art/.gdignore`; only the rendered PNG ships in the game.
+
 All four JPEG references are byte-for-byte copies. Preserve each fighter's facial features, skin tone, silhouette, proportions, hair, outfit details, palette, outlines and cel shading. Keep the full reference panels for selection and profile views. Use approved, separately drawn side-facing sprites for arena animation. Start with idle, step, guard, quick strike, heavy strike, hit reaction and victory. Match the lines and shading of the fighters in future stages.
 
 ## Build sequence

@@ -59,5 +59,14 @@ func run_checks() -> void:
 	await process_frame
 	check(main.controls.get_global_rect().end.x <= 480, "All combat buttons fit viewport width")
 	check(main.exit_button.get_global_rect().end.y <= 854, "Leave Bout fits viewport height")
+	check(main.arena != null and main.arena.bout == main.bout, "Arena follows the active simulation")
+	var before: float = main.arena.elapsed
+	main.arena._process(.1)
+	check(main.arena.elapsed > before, "Arena presentation advances independently")
+	main.bout.player.hp -= 10
+	main.arena._process(.016)
+	check(main.arena.hit_pulse[0] > 0 and main.arena.particles.size() == 12, "Damage triggers recoil and impact particles")
+	for fighter_name in main.ROSTER:
+		check(main.arena.SPRITES.has(fighter_name), "%s has a separate combat sprite" % fighter_name)
 	print("Playability checks finished; failures: ", failures)
 	quit(1 if failures else 0)

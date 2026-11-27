@@ -30,7 +30,15 @@ Result: 90 checks passed, zero failures. Covers movement, recovery, heavy reach/
 
 The sandboxed engine reports a system certificate-store error; the elevated editor import completed without that error. Desktop automation failed twice because its native pipe was unavailable. No visual or real-input playtest has been completed, and save persistence, real phone touch behavior, and combat feel remain unverified.
 
-## Next playability pass
+## Graphics polish pass - November 27, 2026
+
+- Replaced the arena panels with four separate, transparent combat cutouts derived from the original designs. Integrated the newer GitHub Fighter Room work: its palette, energy meter, mood labels, home stage sprites, and 480 x 854 layout are retained. The original reference sheets remain untouched in art/.
+- Created the moon-gate dojo in Blender 5.2, saved the editable scene at `source_art/moon_dojo.blend`, and rendered `art/arena/moon_dojo.png`. Reproduction script: `tools/create_dojo.py`. Source art has `.gdignore` so Godot does not invoke Blender during imports or CI.
+- `arena.gd` renders idle breathing, smooth range movement, windup lean/rings, attack lunges/trails, guard/counter arcs, hit tint/recoil/sparks, light shake, motes, health bars, timer, and result overlay. It reads combat state without changing simulation timings or damage.
+- This is a 2D cutout animation pass, not skeletal or frame-by-frame limb animation. A future rig/pose pass can build on these separate combat assets.
+- 97 simulation/presentation checks passed. Browser QA now enters a bout, verifies changing animation frames, clicks Step and Quick, and checks for runtime errors. Arena screenshot inspected for facing, sprite transparency, stage placement, and button fit.
+
+## Remaining hands-on testing
 
 Web publishing pass: local single-threaded export and headless Chrome startup passed, with a visible game canvas and zero browser console/page errors. Home screenshot was inspected at 480 x 800. The first template attempt exposed a SharedArrayBuffer error; build_web.py now explicitly uses web_nothreads_release.zip. CI repeats regression checks and browser startup before deployment. Run `npm ci`, then `npm run test:browser` against the local preview server (installed Chrome on Windows; Playwright Chromium in CI). Full combat feel and phone touch testing remain outstanding.
 

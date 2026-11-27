@@ -3,6 +3,7 @@ extends Control
 const RoomStage = preload("res://room_stage.gd")
 const PALETTES = [Color("#bc9aff"), Color("#f3c46b"), Color("#83d7ff"), Color("#f7a6bf")]
 const Bout = preload("res://bout.gd")
+const Arena = preload("res://arena.gd")
 const SAVE = "user://fighter_profile.cfg"
 const ROSTER = ["Office", "Panther", "Blue Guard", "Pink"]
 const STYLES = ["Fast striker", "Power striker", "Long reach", "All-rounder"]
@@ -25,8 +26,7 @@ var exit_button: Button
 var cpu_index = 1
 var pending_action = ""
 var accent := Color.WHITE
-var player_health: ProgressBar
-var rival_health: ProgressBar
+var arena: Control
 
 func _ready() -> void:
 	var ui_theme := Theme.new()
@@ -59,6 +59,7 @@ func save_fighter() -> void:
 		push_warning("Could not save fighter profile.")
 
 func clear_screen() -> void:
+	arena = null
 	for child in layout.get_children():
 		layout.remove_child(child)
 		child.queue_free()
@@ -168,18 +169,11 @@ func start_bout() -> void:
 	clear_screen()
 	label(layout, "CPU Bout", 34)
 	label(layout, "%s vs. %s" % [ROSTER[fighter_index], ROSTER[cpu_index]], 18)
-	var arena := RoomStage.new()
-	arena.accent = accent
-	arena.art = ART[fighter_index]
-	arena.rival_art = ART[cpu_index]
+	arena = Arena.new()
 	arena.bout = bout
 	layout.add_child(arena)
-	var health := HBoxContainer.new()
-	layout.add_child(health)
-	player_health = bar(health, 100, 100, accent)
-	rival_health = bar(health, 100, 100, PALETTES[cpu_index])
 	readout = label(layout, "", 18)
-	readout.custom_minimum_size.y = 106
+	readout.custom_minimum_size.y = 87
 	controls = HBoxContainer.new()
 	layout.add_child(controls)
 	for action in ["Back", "Step", "Guard", "Quick", "Heavy"]:
@@ -208,10 +202,8 @@ func _physics_process(_delta: float) -> void:
 	update_bout()
 
 func update_bout() -> void:
-	player_health.value = bout.player.hp
-	rival_health.value = bout.cpu.hp
-	var rival_action: String = bout.cpu.move if bout.cpu.windup > 0 else ("Guard" if bout.cpu.guard > 0 else "Ready")
+	if not bout.result.is_empty():
+		readout.text = bout.event
+		return
 	var player_action := "Counter now" if bout.player.counter_window > 0 else ("Recovering" if bout.player.busy > 0 else "Ready")
-	readout.text = "You %s HP   •   %ss   •   Rival %s HP\nRange %s/5   •   Rival: %s\n%s\n%s" % [
-		bout.player.hp, ceili(bout.remaining / 60.0), bout.cpu.hp, bout.gap, rival_action, player_action, bout.event
-	]
+	readout.text = "%s\n%s" % [player_action, bout.event]

@@ -4,3 +4,4 @@
 build/
 node_modules/
 test-results/
+*.blend1
