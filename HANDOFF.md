@@ -7,6 +7,12 @@
 - Branch: `main`
 - The parent folder also contains an empty Git repository and the original bundle. Run Git commands from the active repository above. Do not add the nested repository or bundle to the parent repository.
 - After each milestone or important pass: run relevant checks, update this handoff, commit, push, and verify local HEAD equals the remote main commit. Never force-push over remote changes.
+- Pages game URL: https://tylerbailey216.github.io/pocketdojo1/
+- `.github/workflows/pages.yml` now tests and exports this same source with Godot 4.7 on every push to main, then deploys `build/web` through GitHub Actions. Pages uses workflow deployment rather than the legacy README/Jekyll build.
+- Run `python tools/build_web.py --godot '<Godot console executable>'` for the matching local web build. It runs the regression checks before export. Serve `build/web` with a local HTTP server; do not open index.html as a file.
+- After a push, verify the deployment succeeded and the live `/version.json` commit equals local HEAD. Rebuild locally after committing so its version.json matches too. Desktop and browser saves remain separate; mirroring refers to code and game versions.
+- `tools/github_pages.py` inspects Pages and the three latest Actions runs through the existing Git credential helper without printing credentials. The `enable-actions` argument selects workflow publishing.
+- GitHub blocks commits authored with the configured private email. Use `git -c user.email=tylerbailey216@users.noreply.github.com commit ...` for project milestones.
 
 ## Baseline assessment - November 27, 2026
 
@@ -25,6 +31,8 @@ Result: 90 checks passed, zero failures. Covers movement, recovery, heavy reach/
 The sandboxed engine reports a system certificate-store error; the elevated editor import completed without that error. Desktop automation failed twice because its native pipe was unavailable. No visual or real-input playtest has been completed, and save persistence, real phone touch behavior, and combat feel remain unverified.
 
 ## Next playability pass
+
+Web publishing pass: local single-threaded export and headless Chrome startup passed, with a visible game canvas and zero browser console/page errors. Home screenshot was inspected at 480 x 800. The first template attempt exposed a SharedArrayBuffer error; build_web.py now explicitly uses web_nothreads_release.zip. CI repeats regression checks and browser startup before deployment. Run `npm ci`, then `npm run test:browser` against the local preview server (installed Chrome on Windows; Playwright Chromium in CI). Full combat feel and phone touch testing remain outstanding.
 
 1. Open project.godot in Godot and run F5. Select each fighter; Train should add 10 XP and consume one energy, Rest should restore three energy, and CPU Bout should unlock at 10 XP.
 2. Play a complete bout, try Step/Back, Guard then Quick, and Heavy at range two (Blue Guard reaches three). Confirm readable feedback, result rewards, and return navigation.

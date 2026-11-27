@@ -1,5 +1,18 @@
 # Pocket Dojo
 
+Play online: https://tylerbailey216.github.io/pocketdojo1/
+
+The local Godot game and browser game use this same source. Every push to `main` runs the regression checks, exports with Godot 4.7, and deploys the result to GitHub Pages. A failed check prevents deployment. The live `version.json` records the deployed source commit. Desktop and browser fighter saves are stored separately on each device/browser.
+
+To build the browser version locally in PowerShell:
+
+```powershell
+python tools/build_web.py --godot 'C:\Users\Admin\OneDrive\Desktop\Godot 4.7\Godot_v4.7-stable_win64_console.exe'
+python -m http.server 8768 --bind 127.0.0.1 --directory build/web
+```
+
+Then visit http://127.0.0.1:8768/. The build helper downloads and caches the official web export template. Generated builds and templates are ignored by Git. See HANDOFF.md for the active checkout and milestone procedure.
+
 Open `project.godot` in Godot 4, let the editor import the art, then press F6 with main.tscn open or F5 to run the project. This source project uses the Compatibility renderer and GDScript. It was smoke-tested headlessly in Godot 4.7.2.
 
 ## First session

@@ -1,0 +1,22 @@
+{
+  "name": "pocketdojo1",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser verification for the Pocket Dojo Godot game",
+  "scripts": {
+    "test:browser": "node tools/browser_smoke.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tylerbailey216/pocketdojo1.git"
+  },
+  "keywords": [],
+  "author": "",
+  "bugs": {
+    "url": "https://github.com/tylerbailey216/pocketdojo1/issues"
+  },
+  "homepage": "https://github.com/tylerbailey216/pocketdojo1#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  }
+}
