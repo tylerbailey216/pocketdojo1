@@ -38,3 +38,7 @@ Web publishing pass: local single-threaded export and headless Chrome startup pa
 2. Play a complete bout, try Step/Back, Guard then Quick, and Heavy at range two (Blue Guard reaches three). Confirm readable feedback, result rewards, and return navigation.
 3. Restart and confirm active fighter, XP, and energy persist independently per fighter.
 4. Assess real input timing and feedback before implementing the timing drill or animated matchup described in README.
+
+## Fighter Room visual pass
+
+The portrait design targets 480 × 854 and expands with the viewport. The Fighter Room uses a palette per fighter, an energy meter, energy-based mood labels, and a prominent Train action. CPU bouts have separate themed stage panels and live health bars. Panther uses an isolated stage sprite with a subtle breathing loop. The remaining fighters use their reference illustrations in stage panels, with Pink cropped to the front view. Original reference files remain in the project. Pose animation, rotation, and real phone testing are future work.

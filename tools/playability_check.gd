@@ -46,17 +46,18 @@ func run_checks() -> void:
 	b.cpu_delay = 9999
 	for i in Bout.ROUND_TICKS: b.tick()
 	check(b.result == "Draw", "Equal HP timeout draws")
+	root.size = Vector2i(480, 854)
 	var main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	main.set_physics_process(false)
 	await process_frame
 	await process_frame
-	check(main.layout.get_global_rect().end.y <= 800, "Home fits 480 x 800 viewport")
+	check(main.layout.get_global_rect().end.y <= 854, "Home fits 480 x 854 viewport")
 	main.xp = 10
 	main.start_bout()
 	await process_frame
 	await process_frame
 	check(main.controls.get_global_rect().end.x <= 480, "All combat buttons fit viewport width")
-	check(main.exit_button.get_global_rect().end.y <= 800, "Leave Bout fits viewport height")
+	check(main.exit_button.get_global_rect().end.y <= 854, "Leave Bout fits viewport height")
 	print("Playability checks finished; failures: ", failures)
 	quit(1 if failures else 0)
