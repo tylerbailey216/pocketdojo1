@@ -1,0 +1,27 @@
+# Pocket Dojo
+
+Open `project.godot` in Godot 4, let the editor import the art, then press F6 with main.tscn open or F5 to run the project. This source project uses the Compatibility renderer and GDScript. It was smoke-tested headlessly in Godot 4.7.2.
+
+## First session
+
+1. Pick a fighter and tap **Train** once to earn 10 XP.
+2. Tap **CPU Bout** and use Step and Back to manage range. Quick is faster and reaches range 1. Heavy reaches farther and has a longer recovery.
+3. Time Guard against the rival's windup. Tap Quick after a successful block for a longer-reaching counter.
+4. Return home after the result. Progress and energy are saved locally for each fighter. Rest restores energy.
+
+One round lasts up to 45 seconds. A knockout ends the round early. The higher HP wins on timeout and equal HP yields a draw. Training is an instant action in this starter. Energy is consumed by training and does not affect combat stats. All four fighters are selectable. Pink is the all-rounder and uses the baseline move timings, reach, and damage. Office trades Quick damage for speed, Panther trades Heavy speed for power, and Blue Guard trades Heavy damage for range. Fighter labels are provisional.
+
+## Art direction
+
+All four JPEG references are byte-for-byte copies. Preserve each fighter's facial features, skin tone, silhouette, proportions, hair, outfit details, palette, outlines and cel shading. Keep the full reference panels for selection and profile views. Use approved, separately drawn side-facing sprites for arena animation. Start with idle, step, guard, quick strike, heavy strike, hit reaction and victory. Match the lines and shading of the fighters in future stages.
+
+## Build sequence
+
+- Turn Train into a short timing drill. Add a second programmable rival once the first matchup feels responsive.
+- Build one animated matchup before producing a full roster. Put movement, hitboxes and timing in the combat simulation and keep animation tied to that state. Use XP for PvE progression and give linked bouts normalized combat stats.
+- For Arcade Link, test two phones on the same Wi-Fi with host/join, synchronized start, rematch, and clear disconnect handling. Treat a disconnect as an interrupted match. Keep match inputs transport-independent and measure input delay on real phones. This starter has no link implementation.
+- Prototype offline discovery as a separate device test. Google Nearby Connections supports iOS and Android and may use Bluetooth or Wi-Fi. A native integration and real-device latency tests are needed before committing to it. iOS export requires macOS, Xcode and Godot export templates.
+
+Engine license: https://godotengine.org/license/
+Nearby Connections: https://developers.google.com/nearby/connections/overview
+Godot iOS export: https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_ios.html
