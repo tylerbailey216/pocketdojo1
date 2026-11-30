@@ -1,5 +1,14 @@
 # Pocket Dojo local handoff
 
+## Live Blue Guard Step / Back - November 30, 2026
+
+- Blue Guard now uses the approved movement drawings inside CPU bouts, on either side of the arena. `fighter_step.gd` plays an eight-beat forward shuffle and separate rear-foot-first backward ordering, driven by the combat simulation's step ticks. Rear support remains pinned through lead plant, then lead support stays pinned during rear catch-up. Retreat reverses the support order. One fixed 220/480 display scale keeps body proportions stable.
+- Accepted Step/Back actions emit per-fighter step IDs/directions and a 24-tick (0.4-second) recovery. The prior movement recovery was 14 ticks; attacks/damage/reach remain unchanged. Range changes remain discrete at input acceptance. Minimum/maximum range reject phantom travel. Holding keyboard arrows or touch Step/Back repeats on recovery; release finishes the current shuffle and stops repeating.
+- Replaced the arena's symmetric spacing tween with actor-only movement. A stationary rival is no longer dragged sideways by the other fighter's input. Visual lane travel is now a short shuffle, rather than the previous large symmetric range slide. Edge following uses world positions and matching floor seams. Other fighters still use legacy sprite travel; Blue Guard is the animation benchmark.
+- Blue Guard's new combat poses, facing, blinking and hit tint retain the 2D style. Attack lunge/slash/guard presentation remains the earlier prototype and is not a new drawn attack animation. Dedicated retreat artwork and additional in-betweens can refine the current reuse of existing drawings.
+- Runtime anchor constants are checked against `source_art/blue_guard_movement_registration.json`; update them when regenerating changed movement art. Repeated input finishes a prior animation deterministically even if rendering misses its last simulation tick.
+- Regression suite includes planted support, mirrored travel, Step/Back round trip, boundary rejection, simulation recovery, actor-only travel and registration agreement. Browser QA selects Blue Guard, plays the lesson, then verifies combat forward/back drawings, displacement, stationary rival and held/released input; normal combat inputs still run. Source, local web, GitHub and Pages must match this milestone after publishing.
+
 ## Five-second 2D movement benchmark - November 30, 2026
 
 - User approved the illustrated 2D direction and supplied notes identifying rubber-like whole-sprite scaling, missing drive/recovery poses, and sliding footwork. Preserve the approved character identity/style. Judge naked animation before effects; a passing technical test is not a claim of published-title animation quality.

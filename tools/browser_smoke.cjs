@@ -29,6 +29,8 @@ const fs = require('node:fs');
     }
     await page.locator('#canvas').waitFor({ state: 'visible' });
     await page.waitForFunction(() => window.__pocketDojoQA?.screen === 'home');
+    await page.mouse.click(294, 666);
+    await page.waitForFunction(() => window.__pocketDojoQA?.fighter === 'Blue Guard');
     fs.mkdirSync('test-results', { recursive: true });
     await page.screenshot({ path: 'test-results/home.png' });
     await page.mouse.click(240, 720);
@@ -86,18 +88,47 @@ const fs = require('node:fs');
     await page.waitForFunction(() => window.__pocketDojoQA?.screen === 'home');
     // Exercise the real canvas bout buttons, then verify the arena animates.
     await page.mouse.click(240, 774);
-    await page.waitForTimeout(500);
+    await page.waitForFunction(() => window.__pocketDojoQA?.screen === 'bout' && window.__pocketDojoQA?.step_id === 0);
+    const rivalBefore = await page.evaluate(() => window.__pocketDojoQA.cpu_x);
+    const startX = await page.evaluate(() => window.__pocketDojoQA.player_x);
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(() => window.__pocketDojoQA?.step_id === 1 && window.__pocketDojoQA?.player_pose === 5);
+    await page.screenshot({ path: 'test-results/combat-step-lift.png' });
+    await page.waitForFunction(() => window.__pocketDojoQA?.step_left === 0);
+    const stepped = await page.evaluate(() => window.__pocketDojoQA);
+    if (stepped.player_x <= startX) throw new Error('Blue Guard did not advance through her footwork');
+    if (stepped.cpu_step_id === 0 && Math.abs(stepped.cpu_x - rivalBefore) > .01) throw new Error('Step slid the stationary rival');
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForFunction(() => window.__pocketDojoQA?.step_id === 2 && window.__pocketDojoQA?.player_pose === 9);
+    await page.screenshot({ path: 'test-results/combat-back-lift.png' });
+    await page.waitForFunction(() => window.__pocketDojoQA?.step_left === 0);
+    if (await page.evaluate(() => window.__pocketDojoQA.player_x) >= stepped.player_x) throw new Error('Blue Guard did not retreat');
+    await page.keyboard.down('ArrowLeft');
+    await page.waitForFunction(() => window.__pocketDojoQA?.step_id >= 4);
+    await page.keyboard.up('ArrowLeft');
+    await page.waitForFunction(() => window.__pocketDojoQA?.step_left === 0);
+    const releasedStep = await page.evaluate(() => window.__pocketDojoQA.step_id);
+    await page.waitForTimeout(450);
+    if (await page.evaluate(() => window.__pocketDojoQA.step_id) !== releasedStep) throw new Error('Released movement continued repeating');
+    await page.mouse.move(150, 574);
+    await page.mouse.down();
+    await page.waitForFunction(id => window.__pocketDojoQA?.step_id >= id + 2, releasedStep);
+    await page.mouse.up();
+    await page.waitForFunction(() => window.__pocketDojoQA?.step_left === 0);
+    const releasedButton = await page.evaluate(() => window.__pocketDojoQA.step_id);
+    await page.waitForTimeout(450);
+    if (await page.evaluate(() => window.__pocketDojoQA.step_id) !== releasedButton) throw new Error('Released Step button continued repeating');
     const frame = await page.screenshot({ path: 'test-results/arena.png' });
     await page.waitForTimeout(350);
     const movingFrame = await page.screenshot({ path: 'test-results/arena-motion.png' });
     if (frame.equals(movingFrame)) throw new Error('Arena is not animating');
     await page.mouse.click(135, 574); // Step.
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(450);
     await page.mouse.click(313, 574); // Quick.
     await page.waitForTimeout(250);
     await page.screenshot({ path: 'test-results/arena-action.png' });
     if (errors.length) throw new Error(errors.join('\n'));
-    console.log('PASS: tutorial/reward/save, five-second 2D movement, constant scale, independent blink, responsive step and combat; no browser errors');
+    console.log('PASS: tutorial/save, Motion Lab, planted combat Step/Back, actor-only travel and combat inputs; no browser errors');
   } finally {
     await browser.close();
   }

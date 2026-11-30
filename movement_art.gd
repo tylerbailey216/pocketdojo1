@@ -13,8 +13,8 @@ func _init() -> void:
 		var point: Vector2 = NEAR_EYE[pose]+Vector2(4,16)
 		skin.append(texture.get_image().get_pixel(int(point.x),int(point.y)))
 
-func draw_pose(canvas: CanvasItem, pose: int, rect: Rect2, blink := 0.0) -> void:
-	canvas.draw_texture_rect(frames[pose],rect,false)
+func draw_pose(canvas: CanvasItem, pose: int, rect: Rect2, blink := 0.0, tint := Color.WHITE) -> void:
+	canvas.draw_texture_rect(frames[pose],rect,false,tint)
 	if blink <= .01: return
 	var factor := rect.size/Vector2(384,512)
 	for far in [false,true]:

@@ -17,7 +17,9 @@ Open `project.godot` in Godot 4, let the editor import the art, then press F6 wi
 
 ## First session
 
-Open **Motion Lab** beside Rest/CPU Bout for the five-second Blue Guard movement benchmark. Replay or scrub the drawn breath, step and settle; use Step Now (Space), independent Blink (B), and Guides to inspect planted boots. The camera and drawing scale stay fixed, with no flash/shake/audio masking the motion. The lab never changes XP or energy. Combat footwork still uses the earlier prototype presentation.
+Open **Motion Lab** beside Rest/CPU Bout for the five-second Blue Guard movement benchmark. Replay or scrub the drawn breath, step and settle; use Step Now (Space), independent Blink (B), and Guides to inspect planted boots. The camera and drawing scale stay fixed, with no flash/shake/audio masking the motion. The lab never changes XP or energy.
+
+Blue Guard's **CPU Bout Step/Back** now uses the drawn shuffle too. Tap or hold the buttons or Left/Right arrows; the current 0.4-second shuffle completes before repeating. Step leads with the front boot; Back leads with the rear boot. Only the moving fighter changes world position. Other fighters still use the earlier travel presentation; attacks remain the current prototype effects.
 
 1. Pick a fighter and open **Train / Learn Controls**. Practice Step, Back, and Guard, tap Build Strength four times, then time Quick or Heavy inside the gold zone to break the boards and earn 10 XP. Mistimed strikes can be retried for free; one energy is consumed only on completion.
 2. Tap **CPU Bout** and use Step and Back to manage range. Quick is faster and reaches range 1. Heavy reaches farther and has a longer recovery.

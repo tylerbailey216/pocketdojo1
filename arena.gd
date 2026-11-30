@@ -10,6 +10,15 @@ const SPRITES = {
 }
 const JADE = Color("63e6cd")
 const ROSE = Color("ff719c")
+const Step = preload("res://fighter_step.gd")
+const MovementArt = preload("res://movement_art.gd")
+const Motion = preload("res://motion_study.gd")
+var movement_art = MovementArt.new()
+var steps: Array = []
+var previous_steps := [0,0]
+var legacy_from := [0.0,0.0]
+var legacy_to := [0.0,0.0]
+var camera_x := 0.0
 var bout
 var elapsed := 0.0
 var positions := [130.0, 310.0]
@@ -26,15 +35,34 @@ func _ready() -> void:
 	custom_minimum_size.y = 345
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
+	initialize_positions()
+
+func initialize_positions() -> void:
+	if not steps.is_empty() or bout == null or size.x < 100: return
+	positions=[size.x*.5-68,size.x*.5+68]
+	for i in 2:
+		steps.append(Step.new(positions[i],1.0 if i==0 else -1.0))
+		legacy_from[i]=positions[i]
+		legacy_to[i]=positions[i]
 
 func _process(delta: float) -> void:
 	if bout == null:
 		return
 	elapsed += delta
-	var spacing: float = 49.0 + bout.gap * 17.0
+	initialize_positions()
+	if steps.is_empty(): return
 	for i in 2:
 		var fighter = bout.player if i == 0 else bout.cpu
-		positions[i] = lerpf(positions[i], size.x * .5 + spacing * (-1 if i == 0 else 1), 1.0 - exp(-delta * 13))
+		if fighter.roster_name == "Blue Guard":
+			steps[i].sync(fighter,bout.STEP_TICKS)
+			positions[i]=steps[i].center()
+		else:
+			if fighter.step_id != previous_steps[i]:
+				legacy_from[i]=positions[i]
+				legacy_to[i]=positions[i]+fighter.step_direction*(1 if i==0 else -1)*13.0
+			var progress: float = 1.0-float(fighter.step_left)/bout.STEP_TICKS
+			positions[i]=lerpf(legacy_from[i],legacy_to[i],smoothstep(0,1,progress))
+		previous_steps[i]=fighter.step_id
 		attack_pulse[i] = maxf(0, attack_pulse[i] - delta * 4.5)
 		hit_pulse[i] = maxf(0, hit_pulse[i] - delta * 3.8)
 		block_pulse[i] = maxf(0, block_pulse[i] - delta * 3.8)
@@ -50,6 +78,10 @@ func _process(delta: float) -> void:
 		previous_windup[i] = fighter.windup
 		previous_hp[i] = fighter.hp
 		previous_counter[i] = fighter.counter_window
+	# Follow only if world travel reaches the stage edge. Floor seams share this
+	# offset so a camera move cannot masquerade as sliding planted feet.
+	var camera_target := clampf(camera_x,maxf(positions[0],positions[1])-(size.x-64),minf(positions[0],positions[1])-64)
+	camera_x=move_toward(camera_x,camera_target,delta*90)
 	shake = maxf(0, shake - delta * 7)
 	for p in particles:
 		p.life -= delta
@@ -67,6 +99,9 @@ func _draw() -> void:
 	if bout == null:
 		return
 	draw_texture_rect(BACKDROP, Rect2(Vector2.ZERO, size), false)
+	for seam in range(-12,24):
+		var floor_x: float=seam*40-fposmod(camera_x,40)
+		draw_line(Vector2(floor_x,size.y*.80),Vector2(floor_x-15,size.y),Color(.9,.77,.6,.13),1,true)
 	# Floating motes and subtle stage light keep the scene alive at rest.
 	for i in 14:
 		var x: float = fposmod(i * 47.0 + sin(elapsed * .25 + i) * 15, size.x)
@@ -76,7 +111,7 @@ func _draw() -> void:
 	for i in 2:
 		draw_fighter(i, offset)
 	for p in particles:
-		draw_circle(p.position + offset, 2, Color(p.tint, p.life / .4))
+		draw_circle(p.position + offset-Vector2(camera_x,0), 2, Color(p.tint, p.life / .4))
 	draw_hud()
 	if not bout.result.is_empty():
 		draw_style_box(panel(Color(.035,.04,.09,.90), Color("dbb46c")), Rect2(65,110,size.x-130,86))
@@ -86,7 +121,7 @@ func draw_fighter(index: int, offset: Vector2) -> void:
 	var f = bout.player if index == 0 else bout.cpu
 	var direction: float = 1 if index == 0 else -1
 	var tint: Color = JADE if index == 0 else ROSE
-	var foot := Vector2(positions[index], size.y * .80) + offset
+	var foot := Vector2(positions[index]-camera_x, size.y * .80) + offset
 	var bob := 0.0
 	var windup: float = 0.0
 	if f.windup > 0:
@@ -102,7 +137,22 @@ func draw_fighter(index: int, offset: Vector2) -> void:
 	var texture: Texture2D = SPRITES[f.roster_name]
 	var height := 200.0
 	var width := height * texture.get_width() / float(texture.get_height())
-	draw_texture_rect(texture, Rect2(-width*.5,-height,width,height),false,Color(1,1,1,1) if hit_pulse[index] < .55 else Color(1,.55,.65))
+	if f.roster_name == "Blue Guard" and not steps.is_empty():
+		# The physics tick selects the drawing and its planted-sole registration.
+		# Keep the drawing upright during locomotion; attacks retain legacy FX.
+		draw_set_transform(Vector2(0,0))
+		var walker=steps[index]
+		var origin: float=walker.origin-camera_x+(0.0 if walker.active else center.x-foot.x)
+		var rect := Rect2(Vector2(origin,foot.y-480*Step.SCALE),Vector2(384,512)*Step.SCALE)
+		if index == 1:
+			rect.position.x=origin-rect.size.x
+			draw_set_transform(Vector2(origin,0),0,Vector2(-1,1))
+			rect.position.x=0
+		var blink := 0.0 if walker.active else maxf(0,1-absf(fposmod(elapsed+1.1,3.7)-.1)/.1)
+		movement_art.draw_pose(self,walker.pose,rect,blink,Color.WHITE if hit_pulse[index]<.55 else Color(1,.55,.65))
+		draw_set_transform(center,0,Vector2(direction,1))
+	else:
+		draw_texture_rect(texture, Rect2(-width*.5,-height,width,height),false,Color(1,1,1,1) if hit_pulse[index] < .55 else Color(1,.55,.65))
 	# Windup charge and distinct slash arcs reflect the actual move state.
 	if f.windup > 0:
 		draw_arc(Vector2(12,-130),28, -1.4, -1.4 + TAU * windup,32,Color(tint,.8),2.5,true)

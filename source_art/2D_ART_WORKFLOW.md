@@ -46,7 +46,11 @@ The five-second Motion Lab in Godot exposes individual pose timing, replay,
 pause, scrub, step-now, blink and ground guides, without sound/flash/shake.
 Use it to assess drawings and foot contacts before adding effects. It is an
 initial short-shuffle benchmark; more in-betweens, native phone input testing,
-and adoption into combat remain necessary. The truck punch is not implemented
+and expansion to the other fighters remain necessary. Blue Guard's CPU Bout
+now uses these drawings with simulation-timed, planted-foot forward/backward
+playback in `fighter_step.gd`. Keep its anchor constants in sync with the
+exported registration (the regression checks enforce agreement).
+The truck punch is not implemented
 by this movement milestone.
 
 Godot and OpenBOR consume these same sixteen exported files. The native adapter

@@ -42,6 +42,7 @@ var motion_study
 var movement_stage
 var motion_readout: Label
 var motion_slider: HSlider
+var held_step := ""
 
 func _ready() -> void:
 	if OS.has_feature("web"):
@@ -77,6 +78,7 @@ func save_fighter() -> void:
 		push_warning("Could not save fighter profile.")
 
 func clear_screen() -> void:
+	held_step = ""
 	motion_study = null
 	movement_stage = null
 	arena = null
@@ -249,6 +251,9 @@ func _process(_delta: float) -> void:
 		state.merge({"motion_time":motion_study.time,"pose":motion_study.pose(),"blink":motion_study.blink(),"playing":motion_study.playing,"sprite_scale":movement_stage.frame_rect.size.x/384.0})
 	if training != null:
 		state.merge({"lesson":training.lesson,"cue":training.cue(),"completed":training.completed,"action_time":training.action_time})
+	if bout != null and arena != null and not arena.steps.is_empty():
+		state.merge({"fighter":ROSTER[fighter_index],"gap":bout.gap,"step_id":bout.player.step_id,"step_left":bout.player.step_left,"step_direction":bout.player.step_direction,"player_pose":arena.steps[0].pose,"player_x":arena.positions[0],"cpu_x":arena.positions[1],"player_busy":bout.player.busy,"cpu_step_id":bout.cpu.step_id})
+	state["fighter"]=ROSTER[fighter_index]
 	var browser_window = JavaScriptBridge.get_interface("window")
 	browser_window.__pocketDojoQA = JavaScriptBridge.get_interface("JSON").parse(JSON.stringify(state))
 
@@ -304,8 +309,13 @@ func start_bout() -> void:
 	controls = HBoxContainer.new()
 	layout.add_child(controls)
 	for action in ["Back", "Step", "Guard", "Quick", "Heavy"]:
-		button(controls, action, queue_action.bind(action))
-	label(layout, "Step to close in. Heavy reaches farther.\nBlock a hit, then tap Quick to counter.", 16)
+		var control := button(controls, action, queue_action.bind(action))
+		if action in ["Back","Step"]:
+			control.action_mode=BaseButton.ACTION_MODE_BUTTON_PRESS
+			control.button_down.connect(func(): held_step=action)
+			control.button_up.connect(func():
+				if held_step==action: held_step="")
+	label(layout, "Hold Step / Back or Left / Right to shuffle.\nHeavy reaches farther; Guard then Quick to counter.", 16)
 	exit_button = button(layout, "Leave Bout", show_home.bind("Back from the arena."))
 	update_bout()
 
@@ -323,6 +333,11 @@ func _physics_process(_delta: float) -> void:
 		return
 	if bout == null or not bout.result.is_empty():
 		return
+	var repeat_step := held_step
+	if Input.is_physical_key_pressed(KEY_RIGHT): repeat_step="Step"
+	elif Input.is_physical_key_pressed(KEY_LEFT): repeat_step="Back"
+	if not repeat_step.is_empty() and bout.player.busy==0 and pending_action.is_empty():
+		pending_action=repeat_step
 	if not pending_action.is_empty():
 		bout.act(bout.player, pending_action)
 		pending_action = ""

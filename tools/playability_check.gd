@@ -3,6 +3,7 @@ extends SceneTree
 const Bout = preload("res://bout.gd")
 const TrainingDrill = preload("res://training_drill.gd")
 const MotionStudy = preload("res://motion_study.gd")
+const FighterStep = preload("res://fighter_step.gd")
 var failures = 0
 
 func check(ok: bool, description: String) -> void:
@@ -20,7 +21,7 @@ func run_checks() -> void:
 	check(b.gap == 2, "Step closes range")
 	b.act(b.player, "Step")
 	check(b.gap == 2, "Recovery prevents repeated movement")
-	for i in 14: b.tick()
+	for i in Bout.STEP_TICKS: b.tick()
 	b.act(b.player, "Heavy")
 	for i in 26: b.tick()
 	check(b.cpu.hp == 77, "Heavy lands at range two")
@@ -137,5 +138,63 @@ func run_checks() -> void:
 	check(main.exit_button.get_global_rect().end.y <= 854,"Motion Lab and controls fit the portrait viewport")
 	main.show_home()
 	check(main.motion_study==null,"Leaving Motion Lab stops playback")
+	var walking_bout = Bout.new(7,"Blue Guard","Pink")
+	walking_bout.cpu_delay=9999
+	var walker := FighterStep.new(150.0,1.0)
+	var rear_pin := walker.rear_world()
+	var front_pin := 0.0
+	var front_set := false
+	var planted := true
+	walking_bout.act(walking_bout.player,"Step")
+	walker.sync(walking_bout.player,Bout.STEP_TICKS)
+	check(walker.pose==4 and walker.active,"Combat Step immediately shows a load drawing")
+	for tick_index in Bout.STEP_TICKS:
+		walking_bout.tick()
+		walker.sync(walking_bout.player,Bout.STEP_TICKS)
+		if walker.pose <= 6:
+			planted=planted and absf(walker.rear_world()-rear_pin)<.001
+		else:
+			if not front_set:
+				front_pin=walker.lead_world()
+				front_set=true
+			planted=planted and absf(walker.lead_world()-front_pin)<.001
+	check(planted and front_set,"Combat shuffle locks rear support, then the planted lead boot")
+	check(walker.center()>150 and not walker.active and walking_bout.player.busy==0,"Forward drawing travel completes with simulation recovery")
+	walking_bout.act(walking_bout.player,"Back")
+	walker.sync(walking_bout.player,Bout.STEP_TICKS)
+	for i in 4: walking_bout.tick()
+	walker.sync(walking_bout.player,Bout.STEP_TICKS)
+	check(walker.pose==9 and absf(walker.lead_world()-front_pin)<.001,"Back lifts the rear boot first with the lead boot planted")
+	for i in Bout.STEP_TICKS-4: walking_bout.tick()
+	walker.sync(walking_bout.player,Bout.STEP_TICKS)
+	check(absf(walker.center()-150)<.001,"Forward and Back return to the initial stance position")
+	walking_bout.gap=1
+	var old_id: int=walking_bout.player.step_id
+	walking_bout.act(walking_bout.player,"Step")
+	check(walking_bout.player.step_id==old_id and walking_bout.player.busy==0,"Blocked Step at minimum range does not animate phantom travel")
+	var mirrored := FighterStep.new(300.0,-1.0)
+	walking_bout.gap=3
+	walking_bout.act(walking_bout.player,"Step")
+	for i in Bout.STEP_TICKS:
+		walking_bout.tick()
+		mirrored.sync(walking_bout.player,Bout.STEP_TICKS)
+	check(mirrored.center()<300,"Mirrored Blue Guard advances toward a left-side opponent")
+	var arena_test = load("res://arena.gd").new()
+	arena_test.bout=Bout.new(12,"Blue Guard","Pink")
+	arena_test.bout.cpu_delay=9999
+	arena_test.size=Vector2(444,345)
+	root.add_child(arena_test)
+	arena_test.set_process(false)
+	var rival_x: float=arena_test.positions[1]
+	arena_test.bout.act(arena_test.bout.player,"Step")
+	for i in Bout.STEP_TICKS:
+		arena_test.bout.tick()
+		arena_test._process(0)
+	check(arena_test.positions[1]==rival_x,"One fighter's Step leaves the stationary rival's world position unchanged")
+	arena_test.queue_free()
+	var anchors_match := true
+	for pose in 12:
+		anchors_match = anchors_match and absf(FighterStep.REAR[pose]-registration.poses[pose].rear[0])<.001 and absf(FighterStep.LEAD[pose]-registration.poses[pose].lead[0])<.001
+	check(anchors_match,"Combat foot anchors match the exported 2D artwork registration")
 	print("Playability checks finished; failures: ", failures)
 	quit(1 if failures else 0)

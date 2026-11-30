@@ -2,6 +2,7 @@ extends RefCounted
 
 const DISTANCE_LIMIT = 5
 const ROUND_TICKS = 45 * 60
+const STEP_TICKS = 24
 # Move data is measured in 60 Hz ticks and lane spaces.
 const MOVES = {
 	"Quick": {"reach": 1, "windup": 10, "recovery": 17, "damage": 10},
@@ -23,6 +24,9 @@ class Fighter:
 	var counter_window = 0
 	var move = ""
 	var windup = 0
+	var step_id := 0
+	var step_direction := 0
+	var step_left := 0
 
 	func _init(fighter_name: String) -> void:
 		roster_name = fighter_name
@@ -51,12 +55,14 @@ func act(fighter: Fighter, action: String) -> void:
 	if fighter.busy > 0 or not result.is_empty():
 		return
 	match action:
-		"Step":
-			gap = maxi(1, gap - 1)
-			fighter.busy = 14
-		"Back":
-			gap = mini(DISTANCE_LIMIT, gap + 1)
-			fighter.busy = 14
+		"Step", "Back":
+			var next_gap := maxi(1,gap-1) if action == "Step" else mini(DISTANCE_LIMIT,gap+1)
+			if next_gap == gap: return
+			gap = next_gap
+			fighter.step_id += 1
+			fighter.step_direction = 1 if action == "Step" else -1
+			fighter.step_left = STEP_TICKS
+			fighter.busy = STEP_TICKS
 		"Guard":
 			fighter.guard = 23
 			fighter.busy = 33
@@ -92,6 +98,7 @@ func tick() -> void:
 			result = "Win" if player.hp > cpu.hp else "Loss"
 
 func advance(fighter: Fighter) -> String:
+	fighter.step_left = maxi(0,fighter.step_left-1)
 	fighter.busy = maxi(0, fighter.busy - 1)
 	fighter.guard = maxi(0, fighter.guard - 1)
 	fighter.counter_window = maxi(0, fighter.counter_window - 1)
