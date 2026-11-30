@@ -52,6 +52,10 @@ if not web_template.exists():
 
 output = ROOT / "build" / "web"
 output.mkdir(parents=True, exist_ok=True)
+sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+# Godot derives JS, WASM and PCK URLs from the export basename. A unique
+# basename prevents a cached resource from a previous release being reused.
+release_name = "game-" + sha
 for folder in [ROOT / "build", ROOT / "node_modules", ROOT / "test-results"]:
     if folder.exists():
         (folder / ".gdignore").touch()
@@ -65,11 +69,23 @@ preset = ROOT / "export_presets.cfg"
 original = preset.read_text(encoding="utf-8")
 try:
     preset.write_text(original + '\ncustom_template/release="' + web_template.as_posix() + '"\n', encoding="utf-8")
-    run("--export-release", "Web", str(output / "index.html"))
+    run("--export-release", "Web", str(output / (release_name + ".html")))
 finally:
     preset.write_text(original, encoding="utf-8")
 
-sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+html_path = output / (release_name + ".html")
+html = html_path.read_text(encoding="utf-8")
+badge = ('<span id="build-version" data-commit="' + sha + '" '
+         'style="position:fixed;right:5px;bottom:2px;z-index:10;'
+         'font:10px monospace;color:#c9c0d9;pointer-events:none;'
+         'background:#171020b0;padding:2px 4px">Build ' + sha[:7] + '</span>')
+(output / "index.html").write_text(html.replace('</body>', badge + '\n</body>'), encoding="utf-8")
+html_path.unlink()
+# Remove previous generated releases only; retain unrelated files/directories.
+for path in output.iterdir():
+    if path.is_file() and path.name.startswith(('game-', 'index.')):
+        if path.name != 'index.html' and not path.name.startswith(release_name + '.'):
+            path.unlink()
 (output / "version.json").write_text(json.dumps({"commit": sha, "godot": VERSION}) + "\n", encoding="utf-8")
 (output / ".nojekyll").touch()
 print(f"Web build ready: {output} (source {sha})")

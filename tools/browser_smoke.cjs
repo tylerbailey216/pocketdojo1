@@ -16,6 +16,11 @@ const fs = require('node:fs');
     const url = new URL(process.argv[2] || 'http://127.0.0.1:8768/');
     url.searchParams.set('qa', '1');
     await page.goto(url.href);
+    const release = await (await page.request.get(new URL('version.json', url).href)).json();
+    const badge = page.locator('#build-version');
+    if (await badge.getAttribute('data-commit') !== release.commit) throw new Error('Visible build differs from version.json');
+    const loader = await page.locator('script[src]').first().getAttribute('src');
+    if (loader !== `game-${release.commit}.js`) throw new Error('Game loader is not versioned');
     try {
       await page.waitForFunction(() => !document.querySelector('#status'), null, { timeout: 60000 });
     } catch (error) {

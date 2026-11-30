@@ -1,5 +1,11 @@
 # Pocket Dojo local handoff
 
+## Browser cache fix - November 30, 2026
+
+- Web exports now use `game-<full commit>` basenames for Godot's JS, WASM, PCK and supporting assets. index.html remains the entry point. Old generated releases are removed from local output after successful export. Each milestone now requests distinct game files rather than reusing index.pck/index.wasm.
+- A small bottom-right build label displays the loaded HTML's commit. Browser QA verifies that label against version.json and checks the versioned loader URL before playing.
+- Pages HTML can still be cached for ten minutes. A release link with `?v=<commit>` fetches a fresh entry page. Latest strike polish is inside Train / Learn Controls; the home portrait and detailed character model are unchanged.
+
 ## Strike feedback pass - November 30, 2026
 
 - Tutorial contact now holds the successful pose and debris for 65 ms, adds a short descending speed arc, localized impact flash and decaying 3-pixel shake. Presentation only: timing windows, rewards and lesson duration are unchanged. The impact effect uses its own age so it cannot restart when the lesson completes.
