@@ -1,5 +1,14 @@
 # Pocket Dojo local handoff
 
+## Blue Guard costume and face pass - November 30, 2026
+
+- Replaced all sixteen tutorial sprites with a more detailed Blender adaptation: swept white shoulder fins, cropped cobalt bodice with crossed lacing and piping, V waist trim, split tabard, gauntlet chevrons/knuckles, boot crests and highlights, long tapered gold ponytail with strands, inset eyes/brows/lashes and ear/mouth detail.
+- Preserved rest-bone roll during animation. The old tracking quaternion twisted meshes away from their authored rest orientation and hid costume details. The editable rig and deterministic generation script remain in the same source paths.
+- Raised Cycles samples to 24, added dark Freestyle contours and warmer neutral lighting. Tutorial now renders the sprite without hologram tint and labels it Strike Practice. Timing, rewards and controls remain unchanged; roster illustrations are retained.
+- `-- --preview` after the Blender script renders frame zero to `.cache/blue_guard_v2_preview.png`. Without that argument, render all sixteen game frames. The shared OpenBOR module consumes those same frames.
+- This is a visibly more detailed 3D adaptation, not a finished match to the illustrated reference. Fine silhouette/face sculpting, more organic anatomy, secondary hair/clothing motion and the two-fighter challenge remain future work.
+- Verification: regression build passed; Chrome completed the lesson/reward/save/reload/bout flow without runtime errors, and the in-game contact screenshot was inspected. Native OpenBOR startup smoke passed with both updated models. Shoulder fins are anchored to the torso to avoid swinging into the face.
+
 ## Browser cache fix - November 30, 2026
 
 - Web exports now use `game-<full commit>` basenames for Godot's JS, WASM, PCK and supporting assets. index.html remains the entry point. Old generated releases are removed from local output after successful export. Each milestone now requests distinct game files rather than reusing index.pck/index.wasm.

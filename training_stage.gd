@@ -42,9 +42,9 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if drill == null or frames.is_empty(): return
-	draw_texture_rect(BACKDROP,Rect2(Vector2.ZERO,size),false,Color(.55,.65,.8))
+	draw_texture_rect(BACKDROP,Rect2(Vector2.ZERO,size),false,Color(.78,.75,.72))
 	var font := ThemeDB.fallback_font
-	draw_string(font,Vector2(14,24),"BLUE GUARD / TECHNIQUE HOLOGRAM",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("8bddff"))
+	draw_string(font,Vector2(14,24),"BLUE GUARD / STRIKE PRACTICE",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("dceaff"))
 	var shake := Vector2.ZERO
 	if impact_age < .22:
 		var strength := 3.0 * (1.0-impact_age/.22)
@@ -66,8 +66,8 @@ func _draw() -> void:
 		var fade: float = sin((drill.action_time-.30)/.18*PI)
 		for trail in 3:
 			draw_arc(Vector2(x+115,155),58+trail*6,-1.3,.55,24,Color(.6,.88,1,fade*(.38-trail*.09)),3-trail*.7,true)
-	draw_texture_rect(frames[index],rect,false,Color(.65,.9,1,.94))
-	# A projected base makes the motion-study model read as an intentional coach.
+	draw_texture_rect(frames[index],rect,false)
+	# A floor ring keeps charge progress legible without tinting the character.
 	draw_set_transform(Vector2(97+x,size.y*.93)+shake,0,Vector2(1,.15))
 	draw_arc(Vector2.ZERO,52,0,TAU,48,Color("76d9ff"),2,true)
 	if drill.charge > 0:

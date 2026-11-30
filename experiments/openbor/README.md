@@ -35,6 +35,6 @@ The smoke check uses dummy SDL video/audio with a software renderer. It verifies
 
 The official `v7533` Windows archive currently reports `Build 7530 / 9695908` in its runtime banner. runtime.json records both the release label and observed banner; the binary is not represented as a newer build.
 
-The motion study is a simple articulated training model, not the final illustrated Blue Guard rig. Finish production modeling, clothing, face, hair dynamics, and animation before replacing roster combat art. The reference media is backed up under `source_art/reference/` and remains excluded from game exports.
+The shared model now includes reference-led costume details, shoulder fins, boot crests, a tapered gold ponytail, facial features and contour rendering. It remains a stylized 3D adaptation rather than the final illustrated Blue Guard rig. Fine anatomy/face refinement and secondary hair/clothing motion remain outstanding. Original roster combat art is retained. The reference media is backed up under `source_art/reference/` and remains excluded from game exports.
 
 References: [engine and source](https://github.com/DCurrent/openbor), [pinned license](https://github.com/DCurrent/openbor/blob/v7533/LICENSE), [module documentation](https://chronocrash.com/openbor/wiki/index.php/Legacy_Manual).
