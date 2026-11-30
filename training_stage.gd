@@ -2,6 +2,10 @@ extends Control
 
 const BACKDROP = preload("res://art/arena/moon_dojo.png")
 const Audio = preload("res://training_audio.gd")
+const Motion = preload("res://motion_study.gd")
+const MovementArt = preload("res://movement_art.gd")
+var motion_art = MovementArt.new()
+var idle_clock = Motion.new()
 var audio: Node
 var frames: Array[Texture2D] = []
 var drill
@@ -23,6 +27,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if drill == null: return
 	elapsed += delta
+	idle_clock.tick(delta)
 	impact_age += delta
 	if drill.boards_broken() and not last_broken:
 		impact_age = 0.0
@@ -59,14 +64,16 @@ func _draw() -> void:
 		index = mini(15, int(pose_time / drill.STRIKE_SECONDS * 16))
 	elif drill.lesson == 3:
 		index = 0
-	var lift: float = sin(elapsed*3.0)*1.4 if drill.action_time < 0 else 0
-	var rect := Rect2(Vector2(x,37+lift),Vector2(216,288))
+	var rect := Rect2(Vector2(x,37),Vector2(216,288))
 	if drill.action_time >= .30 and drill.action_time < .48:
 		# A short descending arc reads as speed without hiding the contact pose.
 		var fade: float = sin((drill.action_time-.30)/.18*PI)
 		for trail in 3:
 			draw_arc(Vector2(x+115,155),58+trail*6,-1.3,.55,24,Color(.6,.88,1,fade*(.38-trail*.09)),3-trail*.7,true)
-	draw_texture_rect(frames[index],rect,false)
+	if drill.action_time < 0:
+		motion_art.draw_pose(self,Motion.idle_pose(elapsed),rect,idle_clock.blink())
+	else:
+		draw_texture_rect(frames[index],rect,false)
 	# A floor ring keeps charge progress legible without tinting the character.
 	draw_set_transform(Vector2(97+x,size.y*.93)+shake,0,Vector2(1,.15))
 	draw_arc(Vector2.ZERO,52,0,TAU,48,Color("76d9ff"),2,true)

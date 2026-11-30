@@ -31,6 +31,24 @@ Six distinct drawings occupy a sixteen-frame timeline, with contact on frame 8.
 This is stepped key-pose animation, not sixteen unique drawings or a skeletal
 cutout rig. Additional drawn in-betweens can improve fluidity after art review.
 
+## Movement benchmark
+
+`blue_guard_movement_sheet.png` and its saved `blue_guard_movement_prompt.txt`
+extend the approved direction with twelve breathing/footwork drawings. Export
+using Godot `--headless --path . --script tools/export_movement.gd`.
+The exporter registers support soles at a constant image scale and saves actual
+rounded anchors in `blue_guard_movement_registration.json`. During breathing,
+the hips, legs and boots below y=280 are copied exactly from the ready drawing.
+New upper-body poses provide breathing; registered eyelid overlays provide
+independent blinking. Neither relies on whole-body stretching.
+
+The five-second Motion Lab in Godot exposes individual pose timing, replay,
+pause, scrub, step-now, blink and ground guides, without sound/flash/shake.
+Use it to assess drawings and foot contacts before adding effects. It is an
+initial short-shuffle benchmark; more in-betweens, native phone input testing,
+and adoption into combat remain necessary. The truck punch is not implemented
+by this movement milestone.
+
 Godot and OpenBOR consume these same sixteen exported files. The native adapter
 still converts RGBA to its required indexed format. Rebuild the native module
 with `python tools/openbor_workflow.py build` after exporting new frames.

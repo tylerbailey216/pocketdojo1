@@ -7,6 +7,8 @@ const Arena = preload("res://arena.gd")
 const TrainingDrill = preload("res://training_drill.gd")
 const TrainingStage = preload("res://training_stage.gd")
 const TimingMeter = preload("res://timing_meter.gd")
+const MotionStudy = preload("res://motion_study.gd")
+const MovementStage = preload("res://movement_stage.gd")
 const SAVE = "user://fighter_profile.cfg"
 const ROSTER = ["Office", "Panther", "Blue Guard", "Pink"]
 const STYLES = ["Fast striker", "Power striker", "Long reach", "All-rounder"]
@@ -36,6 +38,10 @@ var lesson_heading: Label
 var training_status: Label
 var training_stage: Control
 var browser_qa := false
+var motion_study
+var movement_stage
+var motion_readout: Label
+var motion_slider: HSlider
 
 func _ready() -> void:
 	if OS.has_feature("web"):
@@ -71,6 +77,8 @@ func save_fighter() -> void:
 		push_warning("Could not save fighter profile.")
 
 func clear_screen() -> void:
+	motion_study = null
+	movement_stage = null
 	arena = null
 	training = null
 	training_stage = null
@@ -138,6 +146,7 @@ func show_home(message: String = "") -> void:
 	var stage := RoomStage.new()
 	stage.accent = accent
 	stage.art = ART[fighter_index]
+	stage.blue_guard = fighter_index == 2
 	layout.add_child(stage)
 	label(layout, "%s XP     /     %s of 3 Energy" % [xp, energy], 19)
 	bar(layout, energy, 3, accent)
@@ -154,6 +163,7 @@ func show_home(message: String = "") -> void:
 	layout.add_child(actions)
 	button(actions, "Rest", rest).disabled = energy == 3
 	button(actions, "CPU Bout", start_bout).disabled = xp < 10
+	button(actions, "Motion Lab", show_motion_study)
 	var status := message if not message.is_empty() else ("Sparring unlocked." if xp >= 10 else "Train once to unlock your first bout.")
 	label(layout, status, 15)
 
@@ -211,6 +221,12 @@ func update_training() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is not InputEventKey or not event.pressed or event.echo: return
+	if motion_study != null:
+		if event.physical_keycode == KEY_SPACE: motion_study.step_now()
+		elif event.physical_keycode == KEY_B: motion_study.manual_blink = 0.0
+		else: return
+		get_viewport().set_input_as_handled()
+		return
 	var action: String = {KEY_LEFT:"Back",KEY_RIGHT:"Step",KEY_G:"Guard",KEY_J:"Quick",KEY_K:"Heavy",KEY_B:"Build Strength"}.get(event.physical_keycode, "")
 	if action.is_empty(): return
 	if training != null:
@@ -222,13 +238,49 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 func _process(_delta: float) -> void:
+	if motion_study != null:
+		motion_study.tick(_delta)
+		motion_readout.text = "%s  /  %.2f s  /  pose %02d" % [motion_study.beat(),motion_study.time,motion_study.pose()]
+		motion_slider.set_value_no_signal(motion_study.time)
 	# Read-only browser QA state, enabled only by an explicit ?qa query.
 	if not browser_qa: return
-	var state := {"screen": "training" if training != null else "bout" if bout != null else "home", "xp": xp, "energy": energy}
+	var state := {"screen": "motion" if motion_study != null else "training" if training != null else "bout" if bout != null else "home", "xp": xp, "energy": energy}
+	if motion_study != null:
+		state.merge({"motion_time":motion_study.time,"pose":motion_study.pose(),"blink":motion_study.blink(),"playing":motion_study.playing,"sprite_scale":movement_stage.frame_rect.size.x/384.0})
 	if training != null:
 		state.merge({"lesson":training.lesson,"cue":training.cue(),"completed":training.completed,"action_time":training.action_time})
 	var browser_window = JavaScriptBridge.get_interface("window")
 	browser_window.__pocketDojoQA = JavaScriptBridge.get_interface("JSON").parse(JSON.stringify(state))
+
+func show_motion_study() -> void:
+	bout = null
+	clear_screen()
+	motion_study = MotionStudy.new()
+	label(layout,"BLUE GUARD / MOTION LAB",25).modulate=Color("a2deff")
+	label(layout,"Five seconds: breath, step, settle",17)
+	movement_stage=MovementStage.new()
+	movement_stage.study=motion_study
+	layout.add_child(movement_stage)
+	motion_readout=label(layout,"",17)
+	motion_slider=HSlider.new()
+	motion_slider.min_value=0
+	motion_slider.max_value=5
+	motion_slider.step=.01
+	motion_slider.custom_minimum_size.y=28
+	motion_slider.value_changed.connect(func(value): motion_study.time=value; motion_study.playing=false)
+	layout.add_child(motion_slider)
+	var playback:=HBoxContainer.new()
+	layout.add_child(playback)
+	button(playback,"Replay",func(): motion_study.replay())
+	button(playback,"Pause / Play",func(): motion_study.playing=not motion_study.playing)
+	var actions:=HBoxContainer.new()
+	layout.add_child(actions)
+	button(actions,"Step now",func(): motion_study.step_now(),true)
+	button(actions,"Blink",func(): motion_study.manual_blink=0.0)
+	var guide_button:=button(actions,"Guides: On",func(): movement_stage.guides=not movement_stage.guides)
+	guide_button.pressed.connect(func(): guide_button.text="Guides: On" if movement_stage.guides else "Guides: Off")
+	label(layout,"Clean playback: no flash, shake or sound.\nSpace: step now / B: independent blink",13)
+	exit_button=button(layout,"Return to Fighter",show_home.bind(""))
 
 func rest() -> void:
 	energy = 3

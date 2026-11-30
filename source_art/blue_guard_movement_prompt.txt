@@ -1,0 +1,16 @@
+Use the attached Blue Guard 2D artwork as STRICT identity/style reference. First image is the approved in-game ready sprite, second confirms costume details. Create a production 2D animation sprite sheet of the SAME fighter. Preserve warm brown skin, face, blue anime eyes, adult athletic proportions, long gold high ponytail/brown crown, swept white shoulder fins, cobalt laced crop bodice/white piping, V waist, gloves/bracers, thigh-high blue heeled boots with white crests, split tabard, dark outlines and cel shading. No 3D, dolls, new costume or style.
+ONE SQUARE transparent PNG, FOUR equal columns by THREE equal rows = TWELVE cells. One full-body fighter per cell, facing right three-quarter view. Every cell has exactly the same camera, drawing scale, baseline, face size, and generous transparent margins. No labels, text, lines, props, floor, shadow, effects or background. Keep entire ponytail, gloves and boots inside each cell. This is restrained real body animation, NOT a standing image resized.
+Chronological cells left-to-right top-to-bottom:
+0 relaxed ready guard, both boots planted, staggered stance.
+1 shallow inhale transition: rib cage lifts a LITTLE, shoulders/arms follow a few pixels; head shape, armor sizes, hips/boots unchanged.
+2 shallow inhale peak: slightly lifted chest, subtle weight shift, same planted boots and same head size.
+3 exhale: torso returns almost to cell0, ponytail settles slightly later, both boots planted.
+4 step preparation: weight over rear leg (left boot on screen), knees compress, right lead heel lightens, hands guard.
+5 lead foot lift: left rear boot stays at its EXACT original ground point; right lead boot rises slightly and advances toward screen right, bending lead knee. No jumping.
+6 lead boot touches down a SHORT distance forward right, rear left boot still at original ground point, stance widens.
+7 weight passes to newly planted right lead boot, torso follows, knees flex; lead boot must stay EXACTLY where cell6 planted it.
+8 rear left heel rises, rear knee bends as rear foot begins catching up; right lead boot remains exactly planted.
+9 rear left boot lifts and catches toward right, right lead boot remains at identical planted point.
+10 rear left boot lands a short distance right of its original position; torso settles into guard; right lead boot stays anchored.
+11 fully settled guard after one short forward shuffle, same stance proportions as cell0 but both feet now translated a small equal distance right. Ponytail trails and settles.
+The support boot must remain registered across every consecutive cell while supporting weight. The whole figure should NOT be translated as a rigid cutout. Natural knees, hips, torso and shoulders change relative to the boots. All eyes OPEN in every cell (blink will be a separate layer). Make subtle animation differences between breathing cells, visible articulated leg movement between step cells. Keep cel-shaded illustration quality and character consistency exceptionally high.

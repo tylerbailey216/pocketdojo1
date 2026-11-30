@@ -63,8 +63,29 @@ const fs = require('node:fs');
     await page.waitForFunction(() => window.__pocketDojoQA?.screen === 'home');
     const saved = await page.evaluate(() => window.__pocketDojoQA);
     if (saved.xp !== 10 || saved.energy !== 2) throw new Error('Training reward did not persist');
+    // Five-second study: distinct drawings at constant scale, independent blink,
+    // immediate step acknowledgement and no progression writes.
+    await page.mouse.click(390, 774);
+    await page.waitForFunction(() => window.__pocketDojoQA?.screen === 'motion');
+    const scale = await page.evaluate(() => window.__pocketDojoQA.sprite_scale);
+    await page.waitForFunction(() => window.__pocketDojoQA?.pose === 5);
+    await page.screenshot({ path: 'test-results/motion-lead-lift.png' });
+    if (Math.abs(await page.evaluate(() => window.__pocketDojoQA.sprite_scale) - scale) > .00001) throw new Error('Movement study changes sprite scale');
+    await page.waitForFunction(() => window.__pocketDojoQA?.playing === false);
+    await page.keyboard.press('b');
+    await page.waitForFunction(() => window.__pocketDojoQA?.blink > .9);
+    const closed = await page.screenshot({ path: 'test-results/motion-blink.png' });
+    await page.waitForFunction(() => window.__pocketDojoQA?.blink === 0);
+    const opened = await page.screenshot({ path: 'test-results/motion-settle.png' });
+    if (closed.equals(opened)) throw new Error('Independent blink did not change the face');
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => window.__pocketDojoQA?.pose === 4);
+    const studySave = await page.evaluate(() => window.__pocketDojoQA);
+    if (studySave.xp !== 10 || studySave.energy !== 2) throw new Error('Motion Lab changed progression');
+    await page.mouse.click(240, 808);
+    await page.waitForFunction(() => window.__pocketDojoQA?.screen === 'home');
     // Exercise the real canvas bout buttons, then verify the arena animates.
-    await page.mouse.click(350, 774);
+    await page.mouse.click(240, 774);
     await page.waitForTimeout(500);
     const frame = await page.screenshot({ path: 'test-results/arena.png' });
     await page.waitForTimeout(350);
@@ -76,7 +97,7 @@ const fs = require('node:fs');
     await page.waitForTimeout(250);
     await page.screenshot({ path: 'test-results/arena-action.png' });
     if (errors.length) throw new Error(errors.join('\n'));
-    console.log('PASS: tutorial input sequence, timed strike, one-time reward, save reload, animated arena and combat inputs; no browser errors');
+    console.log('PASS: tutorial/reward/save, five-second 2D movement, constant scale, independent blink, responsive step and combat; no browser errors');
   } finally {
     await browser.close();
   }

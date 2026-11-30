@@ -87,7 +87,7 @@ func draw_fighter(index: int, offset: Vector2) -> void:
 	var direction: float = 1 if index == 0 else -1
 	var tint: Color = JADE if index == 0 else ROSE
 	var foot := Vector2(positions[index], size.y * .80) + offset
-	var bob := sin(elapsed * 4.8 + index * 1.5) * 2
+	var bob := 0.0
 	var windup: float = 0.0
 	if f.windup > 0:
 		windup = 1.0 - float(f.windup) / bout.move_value(f, f.move, "windup")
@@ -98,7 +98,7 @@ func draw_fighter(index: int, offset: Vector2) -> void:
 	draw_circle(Vector2.ZERO, 42, Color(0,0,0,.32))
 	draw_arc(Vector2.ZERO, 42, 0,TAU,48,Color(tint,.48),3,true)
 	draw_set_transform(center, (-windup * .065 + attack_pulse[index] * .1 - hit_pulse[index] * .1) * direction,
-		Vector2(direction * (1 + sin(elapsed * 4.8) * .006), 1 + sin(elapsed * 4.8) * .008))
+		Vector2(direction, 1.0))
 	var texture: Texture2D = SPRITES[f.roster_name]
 	var height := 200.0
 	var width := height * texture.get_width() / float(texture.get_height())

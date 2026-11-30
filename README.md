@@ -17,6 +17,8 @@ Open `project.godot` in Godot 4, let the editor import the art, then press F6 wi
 
 ## First session
 
+Open **Motion Lab** beside Rest/CPU Bout for the five-second Blue Guard movement benchmark. Replay or scrub the drawn breath, step and settle; use Step Now (Space), independent Blink (B), and Guides to inspect planted boots. The camera and drawing scale stay fixed, with no flash/shake/audio masking the motion. The lab never changes XP or energy. Combat footwork still uses the earlier prototype presentation.
+
 1. Pick a fighter and open **Train / Learn Controls**. Practice Step, Back, and Guard, tap Build Strength four times, then time Quick or Heavy inside the gold zone to break the boards and earn 10 XP. Mistimed strikes can be retried for free; one energy is consumed only on completion.
 2. Tap **CPU Bout** and use Step and Back to manage range. Quick is faster and reaches range 1. Heavy reaches farther and has a longer recovery.
 3. Time Guard against the rival's windup. Tap Quick after a successful block for a longer-reaching counter.
@@ -27,6 +29,8 @@ One round lasts up to 45 seconds. A knockout ends the round early. The higher HP
 Keyboard controls: Left/Right = Back/Step, G = Guard, J = Quick, K = Heavy. B builds strength only in the board-breaking drill. Both Quick and Heavy can finish this introductory timing drill; their distinct combat timings remain in CPU bouts.
 
 The tutorial uses illustrated 2D Blue Guard poses derived from the saved character artwork. Six unique drawings form a sixteen-frame strike timeline; these replace the earlier 3D character study. Export them with Godot `--headless --path . --script tools/export_2d_strike.gd`. See `source_art/2D_ART_WORKFLOW.md` for sources, the saved generation prompt and limitations. Generate original sound cues with `python tools/create_training_audio.py`. Reference media is backed up in `source_art/reference/`; none is required at runtime.
+
+Drawn idle and shuffle source: `source_art/blue_guard_movement_sheet.png`. Export its twelve registered poses with Godot `--headless --path . --script tools/export_movement.gd`. Breathing retains the exact same lower-body pixels, while eyelid overlays blink on an independent clock. Dynamic whole-body breathing scale is no longer used.
 
 OpenBOR is integrated as a separate native comparison workflow, using the shared motion renders and sound cues. Setup, module building, native startup checks, and limitations are documented in [experiments/openbor/README.md](experiments/openbor/README.md). GitHub Actions also builds and checks the native module package at each milestone. The main game and Pages version continue to run in Godot.
 

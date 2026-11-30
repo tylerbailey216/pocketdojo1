@@ -2,6 +2,7 @@ extends SceneTree
 
 const Bout = preload("res://bout.gd")
 const TrainingDrill = preload("res://training_drill.gd")
+const MotionStudy = preload("res://motion_study.gd")
 var failures = 0
 
 func check(ok: bool, description: String) -> void:
@@ -102,5 +103,39 @@ func run_checks() -> void:
 	check(main.training_buttons["Step"].disabled == false and main.training_buttons["Quick"].disabled, "Tutorial highlights the current control")
 	main.show_home()
 	check(main.training == null, "Leaving lesson clears training state")
+	var motion := MotionStudy.new()
+	motion.time=.8
+	check(motion.pose()==2,"Breathing uses a separate inhale drawing")
+	motion.playing=false
+	motion.manual_blink=0
+	motion.tick(.08)
+	check(motion.time==.8 and motion.blink()>.9,"Blink advances independently while body playback is paused")
+	motion.step_now()
+	check(motion.pose()==4 and motion.playing,"Step input immediately acknowledges with the load pose")
+	motion.tick(.25)
+	check(motion.pose()==5,"Lead boot lifts before its plant drawing")
+	motion.tick(10)
+	check(motion.time==5 and motion.pose()==11 and not motion.playing,"Study settles and stops at five seconds")
+	# Source pixels are the registration contract. Godot's alpha-border fixup may
+	# alter invisible RGB in imported textures, which is not physical foot drift.
+	var lower: PackedByteArray = Image.load_from_file(ProjectSettings.globalize_path("res://art/movement_2d/pose_00.png")).get_region(Rect2i(0,280,384,232)).get_data()
+	var fixed_boots := true
+	for pose in [1,2,3]:
+		fixed_boots = fixed_boots and lower == Image.load_from_file(ProjectSettings.globalize_path("res://art/movement_2d/pose_%02d.png"%pose)).get_region(Rect2i(0,280,384,232)).get_data()
+	check(fixed_boots,"Breathing drawings preserve exact hips, legs and boot pixels")
+	var registration = JSON.parse_string(FileAccess.get_file_as_string("res://source_art/blue_guard_movement_registration.json"))
+	var rear_lock := true
+	var lead_lock := true
+	for pose in range(7):
+		rear_lock = rear_lock and absf(registration.poses[pose].rear[0]-105)<1.5 and absf(registration.poses[pose].rear[1]-480)<1.5
+	for pose in range(7,12):
+		lead_lock = lead_lock and absf(registration.poses[pose].lead[0]-registration.poses[6].lead[0])<1.5 and absf(registration.poses[pose].lead[1]-registration.poses[6].lead[1])<1.5
+	check(rear_lock and lead_lock,"Weight-bearing boot anchors remain within 1.5 source pixels across steps")
+	main.show_motion_study()
+	await process_frame
+	await process_frame
+	check(main.exit_button.get_global_rect().end.y <= 854,"Motion Lab and controls fit the portrait viewport")
+	main.show_home()
+	check(main.motion_study==null,"Leaving Motion Lab stops playback")
 	print("Playability checks finished; failures: ", failures)
 	quit(1 if failures else 0)

@@ -1,6 +1,11 @@
 extends Control
 
 const Bout = preload("res://bout.gd")
+const Motion = preload("res://motion_study.gd")
+const MovementArt = preload("res://movement_art.gd")
+var blue_guard := false
+var motion_art
+var idle_clock = Motion.new()
 
 var accent: Color
 var art: Texture2D
@@ -14,6 +19,7 @@ var last_rival_hp := 100
 var animated_gap := 3.0
 
 func _ready() -> void:
+	if blue_guard: motion_art = MovementArt.new()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 	custom_minimum_size.y = 250
@@ -21,6 +27,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
+	idle_clock.tick(delta)
 	if bout != null:
 		if bout.player.hp < last_player_hp:
 			player_flash = 0.24
@@ -54,7 +61,12 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, platform_radius, 0, TAU, 80, Color(accent, 0.75), 3, true)
 	draw_set_transform(Vector2.ZERO)
 	if bout == null:
-		draw_fighter(art, Vector2(center, floor_y), size.x * 0.74, 0.0)
+		if blue_guard and motion_art != null:
+			var fixed_scale := minf((floor_y-20)/480.0,size.x*.74/384.0)
+			var rect := Rect2(Vector2(center-192*fixed_scale,floor_y-480*fixed_scale),Vector2(384,512)*fixed_scale)
+			motion_art.draw_pose(self,Motion.idle_pose(elapsed),rect,idle_clock.blink())
+		else:
+			draw_fighter(art, Vector2(center, floor_y), size.x * 0.74, 0.0)
 		return
 	var offset := size.x * (0.12 + 0.042 * animated_gap)
 	draw_combatant(art, bout.player, Vector2(center - offset, floor_y), 1.0, player_flash)
@@ -79,8 +91,7 @@ func draw_fighter(texture: Texture2D, feet: Vector2, max_width: float, flash: fl
 	if texture == null:
 		return
 	var art_scale := minf(maxf(1.0, feet.y - 20.0) / texture.get_height(), max_width / texture.get_width())
-	var sway := sin(elapsed * 2.4) * 0.004
-	var art_size := Vector2(texture.get_size()) * art_scale * Vector2(1.0, 1.0 + sway)
+	var art_size := Vector2(texture.get_size()) * art_scale
 	draw_set_transform(feet, 0, Vector2(1.0, 0.18))
 	draw_circle(Vector2.ZERO, art_size.x * 0.32, Color(0.025, 0.018, 0.04, 0.7))
 	draw_set_transform(feet, 0, Vector2(-1.0 if flipped else 1.0, 1.0))

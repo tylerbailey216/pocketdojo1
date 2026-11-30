@@ -1,5 +1,15 @@
 # Pocket Dojo local handoff
 
+## Five-second 2D movement benchmark - November 30, 2026
+
+- User approved the illustrated 2D direction and supplied notes identifying rubber-like whole-sprite scaling, missing drive/recovery poses, and sliding footwork. Preserve the approved character identity/style. Judge naked animation before effects; a passing technical test is not a claim of published-title animation quality.
+- Fighter Room now has a **Motion Lab** button beside Rest/CPU Bout. It opens a fixed-camera five-second Blue Guard study: drawn inhale/exhale, load, lead-foot lift/plant, weight transfer, rear-foot catch-up and settle. It has replay, pause, scrubber, immediate Step Now (Space), independent Blink (B), and a guide toggle. No shake, flash, sound, rewards or energy cost in the lab.
+- Twelve new 2D drawings are saved in `art/movement_2d/`. Source sheet and complete built-in image-generation prompt: `source_art/blue_guard_movement_sheet.png` / `blue_guard_movement_prompt.txt`. They retain the saved illustration's design and cel-shaded linework.
+- `tools/export_movement.gd` slices/registers the sheet at one fixed scale, using the rear support sole through the lead plant and the lead support sole thereafter. Actual rounded registration positions are recorded in `source_art/blue_guard_movement_registration.json`. Breathing frames reuse exact hips/legs/boot pixels below y=280. Rebuild with Godot `--headless --path . --script tools/export_movement.gd`.
+- `motion_study.gd` controls individual exposure times and a separate blink clock; `movement_art.gd` draws registered eyelid overlays over the irises without changing the head or image scale. Tutorial idle and Blue Guard's Fighter Room use the new drawn breathing. Other portraits remain still rather than stretching. Removed whole-sprite idle scaling/bob from room, arena and tutorial.
+- Combat still uses legacy range sliding/lunge/attack presentation. The new shuffle is currently the isolated benchmark, not a claim of fully replaced combat footwork. Truck/punch mechanics and additional attack in-betweens remain future milestones. OpenBOR remains separate; this pass changes Godot motion playback, not native combat.
+- Regression checks now include timing, independent blink while paused, immediate step acknowledgement, exact source lower-body pixels, support anchors within 1.5 source pixels and portrait layout. Browser QA exercises the whole motion study, constant scale, blink, responsive step, no progression writes, then a CPU bout. Ready/lift/closed-eye/settle screenshots were inspected at 480 x 854.
+
 ## Active art direction: 2D illustrated strike pass - November 30, 2026
 
 - User explicitly rejected recreating the saved 2D character art as 3D models. The saved illustrations are the foundation; preserve their proportions, facial identity, costume, palette, outlines and shading. Blender is for environments/effects unless the user requests otherwise.
