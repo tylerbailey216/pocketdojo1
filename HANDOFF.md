@@ -1,5 +1,14 @@
 # Pocket Dojo local handoff
 
+## Active art direction: 2D illustrated strike pass - November 30, 2026
+
+- User explicitly rejected recreating the saved 2D character art as 3D models. The saved illustrations are the foundation; preserve their proportions, facial identity, costume, palette, outlines and shading. Blender is for environments/effects unless the user requests otherwise.
+- Tutorial and OpenBOR now use `art/training_2d/strike_0000.png` through `strike_0015.png`, exported from `source_art/blue_guard_2d_strike_sheet.png`. The original art is unchanged. This new sheet is reference-derived 2D artwork made with the built-in image-generation tool; it is not a literal layered extraction of the original pixels.
+- Six unique drawn poses are held/reused across sixteen timeline frames: ready, anticipation, overhead, descending, contact and follow-through. Contact stays at frame 8 / 0.4 seconds. It is stepped key-pose animation, not sixteen unique poses or a skeletal cutout rig. Mechanics/rewards are unchanged.
+- Reproduce the sprite export with Godot `--headless --path . --script tools/export_2d_strike.gd`. The script slices and uniformly scales the sheet, aligns boot baselines and writes transparent 384 x 512 sprites. Full art prompt, timeline manifest and provenance are saved beside the sheet; see `source_art/2D_ART_WORKFLOW.md`.
+- The earlier 3D `.blend`, generator and `art/training/` sprites are legacy work. They are retained but inactive; old 3D sprites are excluded from the web export. Do not use the Blender character generator for the active tutorial.
+- Visual QA: reviewed the six-pose source sheet, transparent export, and Chrome ready/contact screenshots at the actual 480 x 854 viewport. Character details remain readable; no rectangular background is visible. Game regression build and full lesson/reward/save/reload/bout flow passed. Native startup smoke passed with both models. User art-direction feedback is still needed; do not treat technical test success as visual approval.
+
 ## Blue Guard costume and face pass - November 30, 2026
 
 - Replaced all sixteen tutorial sprites with a more detailed Blender adaptation: swept white shoulder fins, cropped cobalt bodice with crossed lacing and piping, V waist trim, split tabard, gauntlet chevrons/knuckles, boot crests and highlights, long tapered gold ponytail with strands, inset eyes/brows/lashes and ear/mouth detail.

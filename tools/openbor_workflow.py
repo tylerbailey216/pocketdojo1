@@ -1,4 +1,4 @@
-"""Build an isolated native OpenBOR comparison from the shared Blender frames.
+"""Build an isolated native OpenBOR comparison from the shared 2D frames.
 
 No native executable or borrowed game module is shipped in the Godot/web build.
 PACK serialization follows the documented on-disk format; no packer code is copied.
@@ -67,10 +67,10 @@ def build():
     files["data/chars/blue_guard.txt"] = model("BlueGuard", "player").encode()
     files["data/chars/mirror_coach.txt"] = model("MirrorCoach", "enemy").encode()
     # The pinned native loader requires indexed sprites. This is an engine-format
-    # export from our Blender renders; Godot retains the original RGBA images.
-    palette = Image.open(ROOT/"art"/"training"/"strike_0000.png").convert("RGB").quantize(colors=255)
+    # export from our illustrated key poses; Godot retains the RGBA images.
+    palette = Image.open(ROOT/"art"/"training_2d"/"strike_0000.png").convert("RGB").quantize(colors=255)
     for frame in range(16):
-        p = ROOT/"art"/"training"/f"strike_{frame:04d}.png"
+        p = ROOT/"art"/"training_2d"/f"strike_{frame:04d}.png"
         rgba = Image.open(p).convert("RGBA")
         indexed = rgba.convert("RGB").quantize(palette=palette, dither=Image.Dither.NONE)
         output = Image.new("P",rgba.size)
@@ -99,7 +99,7 @@ def build():
     write_pack(files, path)
     assert read_pack(path) == files, "PACK round-trip failed"
     (RUNTIME/"module-manifest.json").write_text(json.dumps({
-        "engine": "OpenBOR 4.0.7533", "shared_blender_frames": 16,
+        "engine": "OpenBOR 4.0.7533", "shared_sprite_frames": 16, "art_pipeline": "2d_drawn_keyposes",
         "files": {name: hashlib.sha256(data).hexdigest() for name,data in files.items()},
     }, indent=2)+"\n")
     print(f"Built and verified {path} ({len(files)} files)")

@@ -26,7 +26,7 @@ One round lasts up to 45 seconds. A knockout ends the round early. The higher HP
 
 Keyboard controls: Left/Right = Back/Step, G = Guard, J = Quick, K = Heavy. B builds strength only in the board-breaking drill. Both Quick and Heavy can finish this introductory timing drill; their distinct combat timings remain in CPU bouts.
 
-The tutorial uses a Blender-rigged Blue Guard adaptation with reference-led shoulder fins, costume trim, boot crests, facial features and a long gold ponytail. Its sixteen outlined poses replace the initial technique hologram. Rebuild with `tools/create_strike_study.py` in Blender 5.2, and the original sound cues with `python tools/create_training_audio.py`. Fine anatomy and secondary hair/clothing motion remain future work. Reference media is backed up in `source_art/reference/`; none is required at runtime.
+The tutorial uses illustrated 2D Blue Guard poses derived from the saved character artwork. Six unique drawings form a sixteen-frame strike timeline; these replace the earlier 3D character study. Export them with Godot `--headless --path . --script tools/export_2d_strike.gd`. See `source_art/2D_ART_WORKFLOW.md` for sources, the saved generation prompt and limitations. Generate original sound cues with `python tools/create_training_audio.py`. Reference media is backed up in `source_art/reference/`; none is required at runtime.
 
 OpenBOR is integrated as a separate native comparison workflow, using the shared motion renders and sound cues. Setup, module building, native startup checks, and limitations are documented in [experiments/openbor/README.md](experiments/openbor/README.md). GitHub Actions also builds and checks the native module package at each milestone. The main game and Pages version continue to run in Godot.
 

@@ -18,7 +18,7 @@ func _ready() -> void:
 	audio = Audio.new()
 	add_child(audio)
 	for index in 16:
-		frames.append(load("res://art/training/strike_%04d.png" % index))
+		frames.append(load("res://art/training_2d/strike_%04d.png" % index))
 
 func _process(delta: float) -> void:
 	if drill == null: return
