@@ -32,6 +32,18 @@ jobs:
           key: godot-4.7-web-template
       - name: Test and export
         run: python tools/build_web.py --godot /tmp/godot/Godot_v4.7-stable_linux.x86_64
+      - name: Verify shared OpenBOR module export
+        run: |
+          python -m pip install -r experiments/openbor/requirements.txt
+          python tools/openbor_workflow.py build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PocketDojo-OpenBOR-MotionLab
+          include-hidden-files: true
+          path: |
+            .cache/openbor/PocketDojoMotionLab.pak
+            .cache/openbor/module-manifest.json
+            experiments/openbor/LICENSE
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

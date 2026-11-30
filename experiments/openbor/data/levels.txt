@@ -1,0 +1,6 @@
+set Motion_Lab
+lives 3
+credits 1
+maxplayers 1
+skipselect BlueGuard
+file data/levels/motion_lab.txt

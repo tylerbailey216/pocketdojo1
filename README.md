@@ -17,12 +17,18 @@ Open `project.godot` in Godot 4, let the editor import the art, then press F6 wi
 
 ## First session
 
-1. Pick a fighter and tap **Train** once to earn 10 XP.
+1. Pick a fighter and open **Train / Learn Controls**. Practice Step, Back, and Guard, tap Build Strength four times, then time Quick or Heavy inside the gold zone to break the boards and earn 10 XP. Mistimed strikes can be retried for free; one energy is consumed only on completion.
 2. Tap **CPU Bout** and use Step and Back to manage range. Quick is faster and reaches range 1. Heavy reaches farther and has a longer recovery.
 3. Time Guard against the rival's windup. Tap Quick after a successful block for a longer-reaching counter.
 4. Return home after the result. Progress and energy are saved locally for each fighter. Rest restores energy.
 
-One round lasts up to 45 seconds. A knockout ends the round early. The higher HP wins on timeout and equal HP yields a draw. Training is an instant action in this starter. Energy is consumed by training and does not affect combat stats. All four fighters are selectable. Pink is the all-rounder and uses the baseline move timings, reach, and damage. Office trades Quick damage for speed, Panther trades Heavy speed for power, and Blue Guard trades Heavy damage for range. Fighter labels are provisional.
+One round lasts up to 45 seconds. A knockout ends the round early. The higher HP wins on timeout and equal HP yields a draw. Training is now an interactive controls lesson; completed training consumes energy without changing combat stats. All four fighters are selectable. Pink is the all-rounder and uses the baseline move timings, reach, and damage. Office trades Quick damage for speed, Panther trades Heavy speed for power, and Blue Guard trades Heavy damage for range. Fighter labels are provisional.
+
+Keyboard controls: Left/Right = Back/Step, G = Guard, J = Quick, K = Heavy. B builds strength only in the board-breaking drill. Both Quick and Heavy can finish this introductory timing drill; their distinct combat timings remain in CPU bouts.
+
+The tutorial uses a Blender-rigged technique hologram as a first motion study. Rebuild its sixteen frames with `tools/create_strike_study.py` in Blender 5.2, and the original sound cues with `python tools/create_training_audio.py`. Reference media is backed up in `source_art/reference/`; none is required at runtime.
+
+OpenBOR is integrated as a separate native comparison workflow, using the shared motion renders and sound cues. Setup, module building, native startup checks, and limitations are documented in [experiments/openbor/README.md](experiments/openbor/README.md). GitHub Actions also builds and checks the native module package at each milestone. The main game and Pages version continue to run in Godot.
 
 ## Art direction
 

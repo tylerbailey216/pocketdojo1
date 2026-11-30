@@ -1,0 +1,10 @@
+background data/bgs/moon_dojo.png
+panel data/bgs/moon_dojo.png
+order a
+direction both
+settime 120
+z 360 400
+spawn1 150 20 0
+spawn MirrorCoach
+coords 360 380
+at 0

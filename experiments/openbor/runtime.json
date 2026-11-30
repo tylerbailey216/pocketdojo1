@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/DCurrent/openbor",
+  "tag": "v7533",
+  "version": "4.0.7533",
+  "observed_windows_banner": "OpenBoR v4.0 Build 7530 (commit hash: 9695908), Compile Date: Jan 1 2024",
+  "archive_url": "https://github.com/DCurrent/openbor/releases/download/v7533/OpenBOR.v4.0.Build.7533.rar",
+  "sha256": "dc7d23631348a9f3310a05355fbdb419e43106668bc1349e780fa1c5b29081fe",
+  "upstream_license": "https://github.com/DCurrent/openbor/blob/v7533/LICENSE"
+}

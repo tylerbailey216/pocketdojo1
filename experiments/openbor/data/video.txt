@@ -1,0 +1,2 @@
+video 2
+colourdepth 32bit

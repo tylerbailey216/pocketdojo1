@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Bout = preload("res://bout.gd")
+const TrainingDrill = preload("res://training_drill.gd")
 var failures = 0
 
 func check(ok: bool, description: String) -> void:
@@ -68,5 +69,38 @@ func run_checks() -> void:
 	check(main.arena.hit_pulse[0] > 0 and main.arena.particles.size() == 12, "Damage triggers recoil and impact particles")
 	for fighter_name in main.ROSTER:
 		check(main.arena.SPRITES.has(fighter_name), "%s has a separate combat sprite" % fighter_name)
+	var drill := TrainingDrill.new()
+	check(not drill.act("Heavy") and drill.lesson == 0, "Lesson ignores out-of-order inputs")
+	drill.act("Step")
+	check(drill.distance == 2 and drill.lesson == 1, "Lesson Step closes range")
+	drill.act("Back")
+	check(drill.distance == 3 and drill.lesson == 2, "Lesson Back opens range")
+	drill.act("Guard")
+	check(drill.lesson == 3, "Guard advances to charging")
+	for i in 3: drill.act("Build Strength")
+	check(drill.charge == 75 and drill.lesson == 3, "Charge requires four deliberate taps")
+	drill.act("Build Strength")
+	check(drill.charge == 100 and drill.lesson == 4, "Full charge opens timing challenge")
+	drill.act("Quick")
+	check(not drill.success and not drill.boards_broken(), "Mistimed strike does not break boards")
+	check(not drill.act("Heavy"), "Recovery prevents overlapping strikes")
+	check(not drill.tick(.8) and not drill.completed, "Miss allows a free retry without completing")
+	drill.clock = .45
+	drill.act("Heavy")
+	drill.tick(.39)
+	check(not drill.boards_broken(), "Boards wait for strike contact")
+	drill.tick(.02)
+	check(drill.boards_broken(), "Successful strike breaks boards on contact")
+	check(drill.tick(.4) and drill.completed, "Successful recovery completes lesson")
+	check(absf(drill.cue()-.5) < .001, "Successful timing marker remains on the contact score")
+	check(not drill.tick(1) and not drill.act("Quick"), "Completed lesson emits completion only once")
+	main.energy = 3
+	main.train()
+	await process_frame
+	await process_frame
+	check(main.exit_button.get_global_rect().end.y <= 854, "Tutorial and exit fit portrait viewport")
+	check(main.training_buttons["Step"].disabled == false and main.training_buttons["Quick"].disabled, "Tutorial highlights the current control")
+	main.show_home()
+	check(main.training == null, "Leaving lesson clears training state")
 	print("Playability checks finished; failures: ", failures)
 	quit(1 if failures else 0)

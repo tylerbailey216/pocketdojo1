@@ -1,5 +1,19 @@
 # Pocket Dojo local handoff
 
+## Current milestone - November 30, 2026
+
+- Train now opens **Test Your Might**, a playable single-coach controls lesson inspired by the supplied Twin Strike video/control deck. Step, Back and Guard precede four Build Strength taps and a timed Quick/Heavy board strike. Both strike buttons finish this introductory drill; their distinct timings remain in bouts. The timing marker freezes on the judged input.
+- Failed attempts are free. Successful contact breaks three boards with debris and a sound cue; completion grants 10 XP and consumes one energy once. Leaving early does neither. The browser check completes the lesson, checks the reward is not duplicated, reloads to verify persistence, and then enters a CPU bout.
+- Shared keyboard bindings: Left/Right = Back/Step; G = Guard; J = Quick; K = Heavy. B = Build Strength in the drill only. Current touch buttons are kept as well.
+- `source_art/blue_guard_strike_study.blend` contains an articulated, keyframed Blender 5.2 motion-study rig. `tools/create_strike_study.py` rebuilds its sixteen transparent poses in `art/training`. This is a technique hologram, not the finished illustrated character rig. Original combat/profile art is retained. Full production character modeling and the two-fighter challenge remain future work.
+- Original synthesized charge, swing, board-hit and success cues live in `art/audio`; reproduce with `python tools/create_training_audio.py`.
+- User-supplied MP4 and control deck are copied unchanged into `source_art/reference/`, along with movement observations. The source_art .gdignore keeps them out of Godot and the web build. Originals in the outer folder are preserved.
+- **OpenBOR is now an isolated native comparison workflow.** `experiments/openbor/README.md` describes setup, build, smoke and launch. `tools/openbor_workflow.py` pins and verifies the official Windows archive, adapts the shared Blender frames to indexed native sprites, builds a PACK module with two models and sound cues, and verifies every packaged file by reading it back. The release tag is v7533; the official Windows binary reports build 7530/9695908, recorded in runtime.json.
+- Native startup smoke passed with both models, frames, fonts and menu resources loaded. It uses dummy SDL with a software renderer and is not a claimed played match. Native controls, collision tuning, latency, and side-by-side gameplay feel still need a hands-on comparison. The native module has no menu soundtrack; the resulting missing default music warning is benign.
+- GitHub Actions now also builds/verifies the native module and uploads it with its manifest/license as an artifact. Godot remains the main game/Pages runtime; OpenBOR is not embedded in the browser build.
+- Browser checks use a read-only `?qa=1` state bridge to verify real input timing and saves. Ordinary play does not expose the QA state.
+- Regression suite: 114 simulation, layout and training checks. Browser QA additionally tests lesson completion, one-time rewards, persistence and combat entry.
+
 ## Working locations
 
 - Active repository: `D:\POCKET DOJO\pocketdojo1\pocketdojo1`

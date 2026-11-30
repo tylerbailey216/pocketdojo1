@@ -4,6 +4,9 @@ const RoomStage = preload("res://room_stage.gd")
 const PALETTES = [Color("#bc9aff"), Color("#f3c46b"), Color("#83d7ff"), Color("#f7a6bf")]
 const Bout = preload("res://bout.gd")
 const Arena = preload("res://arena.gd")
+const TrainingDrill = preload("res://training_drill.gd")
+const TrainingStage = preload("res://training_stage.gd")
+const TimingMeter = preload("res://timing_meter.gd")
 const SAVE = "user://fighter_profile.cfg"
 const ROSTER = ["Office", "Panther", "Blue Guard", "Pink"]
 const STYLES = ["Fast striker", "Power striker", "Long reach", "All-rounder"]
@@ -27,8 +30,17 @@ var cpu_index = 1
 var pending_action = ""
 var accent := Color.WHITE
 var arena: Control
+var training
+var training_buttons: Dictionary = {}
+var lesson_heading: Label
+var training_status: Label
+var training_stage: Control
+var browser_qa := false
 
 func _ready() -> void:
+	if OS.has_feature("web"):
+		var browser_window = JavaScriptBridge.get_interface("window")
+		browser_qa = str(browser_window.location.search).contains("qa=1")
 	var ui_theme := Theme.new()
 	ui_theme.default_font_size = 18
 	theme = ui_theme
@@ -60,6 +72,9 @@ func save_fighter() -> void:
 
 func clear_screen() -> void:
 	arena = null
+	training = null
+	training_stage = null
+	training_buttons.clear()
 	for child in layout.get_children():
 		layout.remove_child(child)
 		child.queue_free()
@@ -134,7 +149,7 @@ func show_home(message: String = "") -> void:
 		if index == fighter_index:
 			select.add_theme_stylebox_override("disabled", panel_style(accent, accent))
 			select.add_theme_color_override("font_disabled_color", Color("#14141a"))
-	button(layout, "Train  +10 XP", train, true).disabled = energy == 0
+	button(layout, "Train / Learn Controls", train, true).disabled = energy == 0
 	var actions := HBoxContainer.new()
 	layout.add_child(actions)
 	button(actions, "Rest", rest).disabled = energy == 3
@@ -149,11 +164,71 @@ func select_fighter(index: int) -> void:
 	show_home()
 
 func train() -> void:
-	if energy > 0:
-		energy -= 1
-		xp += 10
-		save_fighter()
-		show_home("Training complete. +10 XP.")
+	if energy <= 0: return
+	bout = null
+	clear_screen()
+	training = TrainingDrill.new()
+	label(layout, "TEST YOUR MIGHT", 29).modulate = Color("ffe0a1")
+	label(layout, "Controls lesson / %s" % ROSTER[fighter_index], 17)
+	var stage := TrainingStage.new()
+	training_stage = stage
+	stage.drill = training
+	layout.add_child(stage)
+	lesson_heading = label(layout, "", 21)
+	training_status = label(layout, "", 17)
+	training_status.custom_minimum_size.y = 61
+	var meter := TimingMeter.new()
+	meter.drill = training
+	layout.add_child(meter)
+	var moves := HBoxContainer.new()
+	layout.add_child(moves)
+	for action in ["Back", "Step", "Guard"]:
+		training_buttons[action] = button(moves, action, training_action.bind(action))
+	training_buttons["Build Strength"] = button(layout, "Build Strength  [B]", training_action.bind("Build Strength"), true)
+	var strikes := HBoxContainer.new()
+	layout.add_child(strikes)
+	for action in ["Quick", "Heavy"]:
+		training_buttons[action] = button(strikes, action, training_action.bind(action))
+	label(layout, "Arrows: move  /  G: Guard  /  J: Quick  /  K: Heavy\nBuild Strength is for this drill. Bouts use tap attacks.", 13)
+	exit_button = button(layout, "Leave Lesson", show_home.bind("Practice again whenever you're ready."))
+	update_training()
+
+func training_action(action: String) -> void:
+	if training != null:
+		if training.act(action):
+			if action == "Build Strength": training_stage.audio.play_cue("charge")
+			elif action in ["Quick", "Heavy"]: training_stage.audio.play_cue("swing")
+		update_training()
+
+func update_training() -> void:
+	lesson_heading.text = "Lesson complete" if training.completed else "%s / 5   %s" % [mini(5, training.lesson+1), training.LESSONS[training.lesson]]
+	training_status.text = training.message
+	for action in training_buttons:
+		var expected: String = training.LESSONS[training.lesson]
+		training_buttons[action].disabled = training.completed or training.action_time >= 0 or (action != expected and not (expected == "Strike" and action in ["Quick", "Heavy"]))
+	if training.completed:
+		exit_button.text = "Return to Fighter"
+
+func _input(event: InputEvent) -> void:
+	if event is not InputEventKey or not event.pressed or event.echo: return
+	var action: String = {KEY_LEFT:"Back",KEY_RIGHT:"Step",KEY_G:"Guard",KEY_J:"Quick",KEY_K:"Heavy",KEY_B:"Build Strength"}.get(event.physical_keycode, "")
+	if action.is_empty(): return
+	if training != null:
+		training_action(action)
+	elif bout != null and action != "Build Strength":
+		queue_action(action)
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+func _process(_delta: float) -> void:
+	# Read-only browser QA state, enabled only by an explicit ?qa query.
+	if not browser_qa: return
+	var state := {"screen": "training" if training != null else "bout" if bout != null else "home", "xp": xp, "energy": energy}
+	if training != null:
+		state.merge({"lesson":training.lesson,"cue":training.cue(),"completed":training.completed,"action_time":training.action_time})
+	var browser_window = JavaScriptBridge.get_interface("window")
+	browser_window.__pocketDojoQA = JavaScriptBridge.get_interface("JSON").parse(JSON.stringify(state))
 
 func rest() -> void:
 	energy = 3
@@ -186,6 +261,14 @@ func queue_action(action: String) -> void:
 	pending_action = action
 
 func _physics_process(_delta: float) -> void:
+	if training != null:
+		if training.tick(_delta):
+			energy = maxi(0, energy-1)
+			xp += 10
+			save_fighter()
+			training_stage.audio.play_cue("success")
+		update_training()
+		return
 	if bout == null or not bout.result.is_empty():
 		return
 	if not pending_action.is_empty():

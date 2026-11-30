@@ -7,13 +7,15 @@ const fs = require('node:fs');
   try {
     const page = await browser.newPage({ viewport: { width: 480, height: 854 } });
     const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
+    page.on('pageerror', error => { errors.push(error.message); console.error('Page error:', error.message); });
     page.on('console', message => {
       console.log('Browser:', message.text());
       if (message.type() === 'error') errors.push(message.text());
     });
     page.on('requestfailed', request => console.log('Request failed:', request.url(), request.failure()));
-    await page.goto(process.argv[2] || 'http://127.0.0.1:8768/');
+    const url = new URL(process.argv[2] || 'http://127.0.0.1:8768/');
+    url.searchParams.set('qa', '1');
+    await page.goto(url.href);
     try {
       await page.waitForFunction(() => !document.querySelector('#status'), null, { timeout: 60000 });
     } catch (error) {
@@ -21,10 +23,40 @@ const fs = require('node:fs');
       throw error;
     }
     await page.locator('#canvas').waitFor({ state: 'visible' });
+    await page.waitForFunction(() => window.__pocketDojoQA?.screen === 'home');
     fs.mkdirSync('test-results', { recursive: true });
     await page.screenshot({ path: 'test-results/home.png' });
-    // Exercise the real canvas buttons, then verify the arena renders and animates.
-    await page.mouse.click(240, 720); // Train unlocks CPU Bout on a fresh profile.
+    await page.mouse.click(240, 720);
+    await page.waitForFunction(() => window.__pocketDojoQA?.screen === 'training');
+    await page.screenshot({ path: 'test-results/tutorial.png' });
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('g');
+    await page.waitForFunction(() => window.__pocketDojoQA?.lesson === 3);
+    for (let i = 0; i < 4; i++) await page.keyboard.press('b');
+    await page.waitForFunction(() => window.__pocketDojoQA?.lesson === 4);
+    await page.screenshot({ path: 'test-results/tutorial-timing.png' });
+    for (let attempt = 0; attempt < 4; attempt++) {
+      await page.waitForFunction(() => {
+        const s = window.__pocketDojoQA;
+        return s.completed || (s.action_time < 0 && s.cue > .43 && s.cue < .57);
+      });
+      if (await page.evaluate(() => window.__pocketDojoQA.completed)) break;
+      await page.keyboard.press('j');
+      await page.waitForTimeout(950);
+    }
+    await page.waitForFunction(() => window.__pocketDojoQA?.completed === true);
+    await page.screenshot({ path: 'test-results/tutorial-complete.png' });
+    await page.keyboard.press('j');
+    const reward = await page.evaluate(() => window.__pocketDojoQA);
+    if (reward.xp !== 10 || reward.energy !== 2) throw new Error('Tutorial reward was incorrect or duplicated');
+    await page.mouse.click(240, 808);
+    await page.waitForFunction(() => window.__pocketDojoQA?.screen === 'home');
+    await page.reload();
+    await page.waitForFunction(() => window.__pocketDojoQA?.screen === 'home');
+    const saved = await page.evaluate(() => window.__pocketDojoQA);
+    if (saved.xp !== 10 || saved.energy !== 2) throw new Error('Training reward did not persist');
+    // Exercise the real canvas bout buttons, then verify the arena animates.
     await page.mouse.click(350, 774);
     await page.waitForTimeout(500);
     const frame = await page.screenshot({ path: 'test-results/arena.png' });
@@ -37,7 +69,7 @@ const fs = require('node:fs');
     await page.waitForTimeout(250);
     await page.screenshot({ path: 'test-results/arena-action.png' });
     if (errors.length) throw new Error(errors.join('\n'));
-    console.log('PASS: Godot browser startup, animated arena and combat inputs; no browser errors');
+    console.log('PASS: tutorial input sequence, timed strike, one-time reward, save reload, animated arena and combat inputs; no browser errors');
   } finally {
     await browser.close();
   }

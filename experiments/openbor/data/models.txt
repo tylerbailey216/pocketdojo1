@@ -1,0 +1,2 @@
+load BlueGuard data/chars/blue_guard.txt
+load MirrorCoach data/chars/mirror_coach.txt
