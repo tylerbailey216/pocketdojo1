@@ -43,7 +43,9 @@ const fs = require('node:fs');
       });
       if (await page.evaluate(() => window.__pocketDojoQA.completed)) break;
       await page.keyboard.press('j');
-      await page.waitForTimeout(950);
+      await page.waitForTimeout(430);
+      await page.screenshot({ path: 'test-results/tutorial-impact.png' });
+      await page.waitForTimeout(520);
     }
     await page.waitForFunction(() => window.__pocketDojoQA?.completed === true);
     await page.screenshot({ path: 'test-results/tutorial-complete.png' });

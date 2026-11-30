@@ -1,5 +1,12 @@
 # Pocket Dojo local handoff
 
+## Strike feedback pass - November 30, 2026
+
+- Tutorial contact now holds the successful pose and debris for 65 ms, adds a short descending speed arc, localized impact flash and decaying 3-pixel shake. Presentation only: timing windows, rewards and lesson duration are unchanged. The impact effect uses its own age so it cannot restart when the lesson completes.
+- Strength builds a luminous ring at the coach's feet. The original synthesized board hit now layers a dry crack, low body and delayed splinter snap. The native OpenBOR module shares this updated sound; Godot-only presentation effects remain in the tutorial renderer.
+- Art target estimate: roughly 3-5 focused passes, subject to visual review. This feedback pass does not replace the study model. Next: reference-matched Blue Guard proportions, silhouette and materials; then pose/secondary-motion refinement and lighting/cleanup. A detailed production character remains outstanding.
+- Browser QA saves `test-results/tutorial-impact.png` during a real timed strike for visual review.
+
 ## Current milestone - November 30, 2026
 
 - Train now opens **Test Your Might**, a playable single-coach controls lesson inspired by the supplied Twin Strike video/control deck. Step, Back and Guard precede four Build Strength taps and a timed Quick/Heavy board strike. Both strike buttons finish this introductory drill; their distinct timings remain in bouts. The timing marker freezes on the judged input.
