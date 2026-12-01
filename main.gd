@@ -65,6 +65,13 @@ func _ready() -> void:
 	layout.add_theme_constant_override("separation", 9)
 	margin.add_child(layout)
 	profile.load(SAVE)
+	if OS.has_feature("web"):
+		var storage=JavaScriptBridge.get_interface("PocketDojoStorage")
+		if storage!=null:
+			var text: String=storage.read()
+			if not text.is_empty():
+				var restored:=ConfigFile.new()
+				if restored.parse(text)==OK: profile=restored
 	fighter_index = clampi(int(profile.get_value("fighter", "active", 0)), 0, ROSTER.size() - 1)
 	load_fighter()
 	show_home()
@@ -81,6 +88,10 @@ func save_fighter() -> void:
 	profile.set_value(section, "energy", energy)
 	if profile.save(SAVE) != OK:
 		push_warning("Could not save fighter profile.")
+	if OS.has_feature("web"):
+		var storage=JavaScriptBridge.get_interface("PocketDojoStorage")
+		if storage!=null and not storage.write(profile.encode_to_text()):
+			push_warning("Browser profile backup unavailable.")
 
 func clear_screen() -> void:
 	quest_floor = null

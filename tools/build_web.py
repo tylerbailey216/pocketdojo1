@@ -75,6 +75,15 @@ finally:
 
 html_path = output / (release_name + ".html")
 html = html_path.read_text(encoding="utf-8")
+storage = '''<script>
+// Keep the small profile/checkpoint atomic across an immediate refresh while
+// Godot's userfs is asynchronously committing to IndexedDB.
+window.PocketDojoStorage = {
+  read() { try { return localStorage.getItem('pocket-dojo.profile.v1') || ''; } catch (_) { return ''; } },
+  write(text) { try { localStorage.setItem('pocket-dojo.profile.v1', text); return true; } catch (_) { return false; } }
+};
+</script>'''
+html = html.replace('<head>', '<head>\n' + storage)
 badge = ('<span id="build-version" data-commit="' + sha + '" '
          'style="position:fixed;right:5px;bottom:2px;z-index:10;'
          'font:10px monospace;color:#c9c0d9;pointer-events:none;'

@@ -59,6 +59,8 @@ const fs = require('node:fs');
     await page.keyboard.press('j');
     const reward = await page.evaluate(() => window.__pocketDojoQA);
     if (reward.xp !== 10 || reward.energy !== 2) throw new Error('Tutorial reward was incorrect or duplicated');
+    const backup=await page.evaluate(()=>localStorage.getItem('pocket-dojo.profile.v1'));
+    if(!backup?.includes('xp=10')||!backup.includes('energy=2')) throw new Error('Reward backup was not committed before refresh');
     await page.mouse.click(240, 808);
     await page.waitForFunction(() => window.__pocketDojoQA?.screen === 'home');
     await page.reload();
