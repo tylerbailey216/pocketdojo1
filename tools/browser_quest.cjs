@@ -10,7 +10,8 @@ const fs = require('node:fs');
     const url=new URL(process.argv[2]||'http://127.0.0.1:8768/'); url.searchParams.set('qa','1');
     const state=()=>page.evaluate(()=>window.__pocketDojoQA);
     async function click(text) {
-      await page.waitForFunction(t=>window.__pocketDojoQA?.buttons?.some(b=>b.text===t),text);
+      try {await page.waitForFunction(t=>window.__pocketDojoQA?.buttons?.some(b=>b.text===t),text);}
+      catch(error) {console.error('Quest state at button failure:',await state());await page.screenshot({path:'test-results/quest-failure.png'});throw error;}
       const b=(await state()).buttons.find(b=>b.text===text);
       await page.mouse.click(b.x,b.y); await page.waitForTimeout(180);
     }
@@ -63,9 +64,12 @@ const fs = require('node:fs');
     await walk('ArrowUp',()=>window.__pocketDojoQA?.quest?.room==='boss');
     await walk('ArrowRight',()=>window.__pocketDojoQA?.screen==='quest_bout');
     await page.screenshot({path:'test-results/quest-boss.png'});
-    for(let i=0;i<240;i++) {
-      if((await state()).buttons.some(b=>b.text==='Quest Results')) break;
-      await page.keyboard.press('k'); await page.waitForTimeout(160);
+    for(let i=0;i<600;i++) {
+      const combat=await state();
+      if(combat.buttons.some(b=>b.text==='Quest Results')) break;
+      if(combat.buttons.some(b=>b.text==='Retry from Checkpoint')) throw Error('Champion defeated the range-control playthrough');
+      if(combat.player_busy===0) await page.keyboard.press(combat.gap<3?'ArrowLeft':combat.gap>3?'ArrowRight':'k');
+      await page.waitForTimeout(100);
     }
     await click('Quest Results');
     s=await state();
