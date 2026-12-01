@@ -10,6 +10,11 @@ const TimingMeter = preload("res://timing_meter.gd")
 const MotionStudy = preload("res://motion_study.gd")
 const MovementStage = preload("res://movement_stage.gd")
 const SAVE = "user://fighter_profile.cfg"
+const QuestRun = preload("res://quest_run.gd")
+const QuestFloor = preload("res://quest_floor.gd")
+var quest
+var quest_floor
+var quest_active := false
 const ROSTER = ["Office", "Panther", "Blue Guard", "Pink"]
 const STYLES = ["Fast striker", "Power striker", "Long reach", "All-rounder"]
 const ART = [
@@ -78,6 +83,7 @@ func save_fighter() -> void:
 		push_warning("Could not save fighter profile.")
 
 func clear_screen() -> void:
+	quest_floor = null
 	held_step = ""
 	motion_study = null
 	movement_stage = null
@@ -138,11 +144,12 @@ func button(parent: Container, caption: String, callback: Callable, primary := f
 	return item
 
 func show_home(message: String = "") -> void:
+	quest_active = false
 	bout = null
 	accent = PALETTES[fighter_index]
 	clear_screen()
-	label(layout, "POCKET DOJO", 15).modulate = accent
-	label(layout, "Fighter Room", 34)
+	label(layout, "POCKET DOJO / FIGHTER ROOM", 15).modulate = accent
+	button(layout, "Quest Mode · Harbor", show_quest_entry, true)
 	var mood := "Focused" if energy == 3 else ("Tired" if energy == 0 else "Ready")
 	label(layout, "%s  ·  %s  ·  %s" % [ROSTER[fighter_index], STYLES[fighter_index], mood], 17)
 	var stage := RoomStage.new()
@@ -254,6 +261,15 @@ func _process(_delta: float) -> void:
 	if bout != null and arena != null and not arena.steps.is_empty():
 		state.merge({"fighter":ROSTER[fighter_index],"gap":bout.gap,"step_id":bout.player.step_id,"step_left":bout.player.step_left,"step_direction":bout.player.step_direction,"player_pose":arena.steps[0].pose,"player_x":arena.positions[0],"cpu_x":arena.positions[1],"player_busy":bout.player.busy,"cpu_step_id":bout.cpu.step_id})
 	state["fighter"]=ROSTER[fighter_index]
+	state["buttons"]=[]
+	for item in layout.find_children("*","Button",true,false):
+		if item.is_visible_in_tree() and not item.disabled:
+			var rect: Rect2=item.get_global_rect()
+			state["buttons"].append({"text":item.text,"x":rect.get_center().x,"y":rect.get_center().y})
+	if quest_active:
+		state["screen"]="quest_bout" if bout!=null else "quest"
+		state["quest"]=quest.snapshot()
+		if quest_floor!=null: state["quest_position"]=[quest_floor.feet.x,quest_floor.feet.y]
 	var browser_window = JavaScriptBridge.get_interface("window")
 	browser_window.__pocketDojoQA = JavaScriptBridge.get_interface("JSON").parse(JSON.stringify(state))
 
@@ -343,6 +359,10 @@ func _physics_process(_delta: float) -> void:
 		pending_action = ""
 	bout.tick()
 	if not bout.result.is_empty():
+		if quest_active:
+			finish_quest_encounter()
+			update_bout()
+			return
 		var reward := 20 if bout.result == "Win" else 10 if bout.result == "Draw" else 5
 		xp += reward
 		save_fighter()
@@ -357,3 +377,99 @@ func update_bout() -> void:
 		return
 	var player_action := "Counter now" if bout.player.counter_window > 0 else ("Recovering" if bout.player.busy > 0 else "Ready")
 	readout.text = "%s\n%s" % [player_action, bout.event]
+
+func show_quest_entry() -> void:
+	bout=null
+	clear_screen()
+	label(layout,"HARBOR QUEST",30)
+	label(layout,"Blue Guard · animated demo lead",20)
+	label(layout,"Your selected fighter stays %s. Blue Guard leads this harbor demo using the approved illustrated movement. All four profiles remain intact." % ROSTER[fighter_index],17)
+	label(layout,"Clear the sentry, choose the short service passage or the loading bay with a one-use recovery, then face Panther. Health carries between fights. Cleared rooms save automatically.",18)
+	var data: Dictionary=profile.get_value("quest_harbor","checkpoint",{})
+	if not data.is_empty() and not data.get("paid",false):
+		button(layout,"Resume Harbor Quest",func(): quest=QuestRun.new(); quest.restore(data); quest_active=true; show_quest_room(),true)
+	button(layout,"New Harbor Run",func(): quest=QuestRun.new(); quest_active=true; save_quest(); show_quest_room(),data.is_empty())
+	button(layout,"Return to Fighter Room",show_home.bind(""))
+
+func save_quest() -> void:
+	profile.set_value("quest_harbor","checkpoint",quest.snapshot())
+	save_fighter()
+
+func show_quest_room() -> void:
+	bout=null
+	clear_screen()
+	if quest.complete:
+		label(layout,"HARBOR CLEARED",32)
+		label(layout,"Blue Guard · %s health remaining\nRoute: %s\n+40 Quest XP for Blue Guard" % [quest.health,quest.route.capitalize()],21)
+		button(layout,"Return to Fighter Room",show_home.bind("Harbor cleared. Blue Guard earned 40 XP."),true)
+		return
+	label(layout,"HARBOR / "+quest.room.to_upper(),24)
+	label(layout,"Blue Guard · HP %s / 100 · %s encounters cleared" % [quest.health,quest.cleared.size()],17)
+	quest_floor=QuestFloor.new()
+	quest_floor.run=quest
+	quest_floor.encounter.connect(start_quest_encounter)
+	quest_floor.doorway.connect(func(destination):
+		if quest.travel(destination):
+			save_quest()
+			show_quest_room())
+	quest_floor.pickup.connect(func():
+		if quest.recover():
+			save_quest()
+			show_quest_room())
+	layout.add_child(quest_floor)
+	label(layout,"Approach %s to fight. Exits unlock on victory." % quest.enemy() if not quest.enemy().is_empty() else "Walk into an OPEN doorway. Loading bay: recovery +35 HP.",16)
+	var pad:=HBoxContainer.new()
+	layout.add_child(pad)
+	for entry in [["Left",Vector2.LEFT],["Up",Vector2.UP],["Down",Vector2.DOWN],["Right",Vector2.RIGHT]]:
+		var key:=button(pad,entry[0],func(): pass)
+		key.button_down.connect(func():
+			if quest_floor!=null: quest_floor.touch=entry[1])
+		key.button_up.connect(func():
+			if quest_floor!=null: quest_floor.touch=Vector2.ZERO)
+	label(layout,"Arrows / WASD · Touch arrows to walk\nCrates block movement. Red exits are locked.",14)
+	button(layout,"Save & Return to Dojo",show_home.bind("Quest checkpoint saved. Resume from Quest Mode."))
+
+func start_quest_encounter() -> void:
+	var opponent: String=quest.enemy()
+	if opponent.is_empty(): return
+	start_quest_bout(opponent)
+
+func start_quest_bout(opponent: String) -> void:
+	bout=Bout.new(randi(),"Blue Guard",opponent)
+	bout.player.hp=quest.health
+	bout.cpu.hp=75 if quest.room=="entry" else 85 if quest.room=="loading" else 100
+	bout.quest_role="champion" if quest.room=="boss" else "sentry" if quest.room=="entry" else ""
+	pending_action=""
+	clear_screen()
+	label(layout,"HARBOR / "+quest.room.to_upper(),26)
+	label(layout,"Blue Guard vs. "+opponent,19)
+	arena=Arena.new()
+	arena.bout=bout
+	arena.backdrop=QuestFloor.PLATE
+	layout.add_child(arena)
+	readout=label(layout,"",17)
+	readout.custom_minimum_size.y=87
+	controls=HBoxContainer.new()
+	layout.add_child(controls)
+	for action in ["Back","Step","Guard","Quick","Heavy"]:
+		button(controls,action,queue_action.bind(action))
+	label(layout,"Arrows: range · J Quick · K Heavy · G Guard\nChampion: evade the planted windup, then counter.",15)
+	exit_button=button(layout,"Withdraw to Dojo",show_home.bind("Encounter not cleared. Resume at the last checkpoint."))
+	update_bout()
+
+func finish_quest_encounter() -> void:
+	controls.hide()
+	if bout.result=="Win":
+		quest.win(bout.player.hp)
+		var reward: int=quest.claim()
+		if reward>0:
+			if fighter_index==2: xp+=reward
+			else: profile.set_value("Blue Guard","xp",int(profile.get_value("Blue Guard","xp",0))+reward)
+		save_quest()
+		bout.event="Room cleared · HP %s carried forward" % quest.health
+		exit_button.text="Continue Quest" if not quest.complete else "Quest Results"
+	else:
+		bout.event="%s · checkpoint retained, no XP awarded" % bout.result
+		exit_button.text="Retry from Checkpoint"
+	for connection in exit_button.pressed.get_connections(): exit_button.pressed.disconnect(connection.callable)
+	exit_button.pressed.connect(show_quest_room)

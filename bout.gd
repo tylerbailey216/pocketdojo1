@@ -39,6 +39,7 @@ var cpu_delay = 40
 var intent = ""
 var event = "Close the distance or let your rival approach."
 var result = ""
+var quest_role := ""
 var rng = RandomNumberGenerator.new()
 
 func _init(match_seed: int, player_name: String = "Pink", cpu_name: String = "Pink") -> void:
@@ -83,8 +84,14 @@ func tick() -> void:
 	cpu_delay -= 1
 	if cpu_delay <= 0 and cpu.busy == 0:
 		var choices = ["Quick", "Heavy", "Guard", "Back"]
+		if quest_role=="sentry": choices=["Quick","Quick","Guard"]
+		elif quest_role=="champion": choices=["Heavy"]
 		intent = "Step" if gap > move_value(cpu, "Heavy", "reach") else choices[rng.randi_range(0, choices.size() - 1)]
 		act(cpu, intent)
+		if quest_role=="champion" and intent=="Heavy":
+			cpu.windup=55
+			cpu.busy=110
+			event="Champion plants: heavy incoming! Back away or Guard late."
 		cpu_delay = rng.randi_range(38, 63)
 
 	var player_strike = advance(player)

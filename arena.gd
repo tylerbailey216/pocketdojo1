@@ -20,6 +20,7 @@ var legacy_from := [0.0,0.0]
 var legacy_to := [0.0,0.0]
 var camera_x := 0.0
 var bout
+var backdrop: Texture2D = BACKDROP
 var elapsed := 0.0
 var positions := [130.0, 310.0]
 var attack_pulse := [0.0, 0.0]
@@ -98,7 +99,7 @@ func burst(origin: Vector2, tint: Color) -> void:
 func _draw() -> void:
 	if bout == null:
 		return
-	draw_texture_rect(BACKDROP, Rect2(Vector2.ZERO, size), false)
+	draw_texture_rect(backdrop, Rect2(Vector2.ZERO, size), false)
 	for seam in range(-12,24):
 		var floor_x: float=seam*40-fposmod(camera_x,40)
 		draw_line(Vector2(floor_x,size.y*.80),Vector2(floor_x-15,size.y),Color(.9,.77,.6,.13),1,true)

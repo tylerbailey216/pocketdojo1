@@ -196,5 +196,51 @@ func run_checks() -> void:
 	for pose in 12:
 		anchors_match = anchors_match and absf(FighterStep.REAR[pose]-registration.poses[pose].rear[0])<.001 and absf(FighterStep.LEAD[pose]-registration.poses[pose].lead[0])<.001
 	check(anchors_match,"Combat foot anchors match the exported 2D artwork registration")
+	var Quest=load("res://quest_run.gd")
+	var q=Quest.new()
+	check(not q.travel("junction"),"Quest sentry locks the entry exit")
+	q.win(62)
+	check(q.travel("junction") and q.health==62,"Quest carries encounter health into the junction")
+	check(not q.travel("boss"),"Quest rejects travel through a missing doorway")
+	check(q.travel("loading") and q.route=="loading","Quest records the optional loading route")
+	check(not q.recover(),"Recovery remains locked during the loading encounter")
+	q.win(49)
+	check(q.recover() and q.health==84 and not q.recover(),"Loading recovery adds 35 HP exactly once")
+	var resumed=Quest.new()
+	resumed.restore(q.snapshot())
+	check(resumed.room=="loading" and resumed.pickup and resumed.health==84 and resumed.enemy().is_empty(),"Quest checkpoint restores room, health, enemies and pickup")
+	check(resumed.travel("boss"),"Cleared loading bay rejoins the boss route")
+	resumed.win(33)
+	check(resumed.claim()==40 and resumed.claim()==0,"Quest victory pays once")
+	q=Quest.new()
+	q.win(80)
+	q.travel("junction")
+	q.travel("service")
+	check(q.travel("boss") and q.route=="service" and not q.pickup,"Short service route reaches boss without recovery")
+	var boss=Bout.new(23,"Blue Guard","Panther")
+	boss.quest_role="champion"
+	boss.gap=2
+	boss.cpu_delay=1
+	boss.tick()
+	check(boss.cpu.windup==54 and boss.cpu.busy==109,"Quest champion has a readable planted heavy and long recovery")
+	main.quest=q
+	main.quest_active=true
+	main.show_quest_room()
+	await process_frame
+	await process_frame
+	check(main.layout.get_global_rect().end.y<=854,"Quest floor and touch controls fit portrait viewport")
+	check(main.quest_floor!=null,"Quest reuses the supplied warehouse and existing 2D drawing renderer")
+	var floor_test=main.quest_floor
+	floor_test.set_physics_process(false)
+	floor_test.feet=Vector2(360,540)
+	floor_test.touch=Vector2.UP
+	for i in 4: floor_test._physics_process(.4)
+	check(floor_test.feet.y>=525,"Quest crate blocks walking through its collision footprint")
+	var doors_clear:=true
+	for destination in [Vector2(220,410),Vector2(440,410),Vector2(660,410)]:
+		for obstacle in floor_test.obstacles:
+			doors_clear=doors_clear and not obstacle.grow(38).has_point(destination)
+	check(doors_clear,"Quest doorway triggers remain clear of crate collision")
+	main.show_home()
 	print("Playability checks finished; failures: ", failures)
 	quit(1 if failures else 0)

@@ -2,6 +2,14 @@
 
 Play online: https://tylerbailey216.github.io/pocketdojo1/
 
+## Harbor Quest prototype
+
+**Quest Mode** is the primary Fighter Room action. This first single-player quest uses Blue Guard as the animated demo lead while preserving your selected roster profile. Walk with arrows/WASD or hold the touch direction buttons. Approach a CPU fighter to begin combat; cleared-room exits unlock afterward. Combat retains Left/Right range control, J Quick, K Heavy and G Guard.
+
+Office guards the entrance. At the junction, Service is the short route to Panther; Loading adds Pink and a one-use +35 HP recovery. Health carries between encounters. Cleared rooms, route and pickup state save independently from fighter stats. Withdraw or lose to retry from the last checkpoint. Completing the run grants Blue Guard 40 XP once and returns to your selected Fighter Room. New Harbor Run replaces that quest checkpoint.
+
+This builds on the approved 2D character art, registered shuffle, combat simulation and original training lesson. The supplied warehouse plate is reused across rooms; doorway/crate markers and vertical footwork are early prototype presentation. The pier/semi strength challenge, endurance bonus rounds, additional enemy/attack drawings and richer room layouts are the next milestones. The board lesson, sparring and Motion Lab remain available during this first quest pass. Supplied root MP3 files are preserved but excluded from releases until their music pass; existing WAV cues continue to ship.
+
 The local Godot game and browser game use this same source. Every push to `main` runs the regression checks, exports with Godot 4.7, and deploys the result to GitHub Pages. A failed check prevents deployment. The live `version.json` records the deployed source commit. Desktop and browser fighter saves are stored separately on each device/browser.
 
 To build the browser version locally in PowerShell:
