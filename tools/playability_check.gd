@@ -241,6 +241,12 @@ func run_checks() -> void:
 		for obstacle in floor_test.obstacles:
 			doors_clear=doors_clear and not obstacle.grow(38).has_point(destination)
 	check(doors_clear,"Quest doorway triggers remain clear of crate collision")
+	var blink_inspection=MotionStudy.new()
+	blink_inspection.inspect_blink=true
+	blink_inspection.tick(.8)
+	check(blink_inspection.blink()==1,"Motion Lab can hold closed eyelids for visual inspection")
+	blink_inspection.inspect_blink=false
+	check(blink_inspection.blink()<1,"Releasing blink inspection returns to the independent blink clock")
 	main.show_home()
 	print("Playability checks finished; failures: ", failures)
 	quit(1 if failures else 0)

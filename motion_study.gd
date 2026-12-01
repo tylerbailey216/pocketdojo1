@@ -8,6 +8,7 @@ var time := 0.0
 var playing := true
 var blink_clock := 0.0
 var manual_blink := -1.0
+var inspect_blink := false
 
 func tick(delta: float) -> void:
 	blink_clock += maxf(0, delta)
@@ -38,6 +39,7 @@ func step_now() -> void:
 	playing = true
 
 func blink() -> float:
+	if inspect_blink: return 1.0
 	# An independent clock, never tied to inhale or to the five-second replay.
 	var age := manual_blink if manual_blink >= 0 else fposmod(blink_clock + 1.1, 3.7)
 	if age > .22: return 0.0

@@ -248,6 +248,7 @@ func _input(event: InputEvent) -> void:
 
 func _process(_delta: float) -> void:
 	if motion_study != null:
+		motion_study.inspect_blink=not motion_study.playing and Input.is_physical_key_pressed(KEY_B)
 		motion_study.tick(_delta)
 		motion_readout.text = "%s  /  %.2f s  /  pose %02d" % [motion_study.beat(),motion_study.time,motion_study.pose()]
 		motion_slider.set_value_no_signal(motion_study.time)
@@ -300,7 +301,7 @@ func show_motion_study() -> void:
 	button(actions,"Blink",func(): motion_study.manual_blink=0.0)
 	var guide_button:=button(actions,"Guides: On",func(): movement_stage.guides=not movement_stage.guides)
 	guide_button.pressed.connect(func(): guide_button.text="Guides: On" if movement_stage.guides else "Guides: Off")
-	label(layout,"Clean playback: no flash, shake or sound.\nSpace: step now / B: independent blink",13)
+	label(layout,"Clean playback: no flash, shake or sound.\nSpace: step / B: blink (hold while paused)",13)
 	exit_button=button(layout,"Return to Fighter",show_home.bind(""))
 
 func rest() -> void:
