@@ -15,6 +15,9 @@ func _init() -> void:
 
 func draw_pose(canvas: CanvasItem, pose: int, rect: Rect2, blink := 0.0, tint := Color.WHITE) -> void:
 	canvas.draw_texture_rect(frames[pose],rect,false,tint)
+	draw_lids(canvas,pose,rect,blink)
+
+func draw_lids(canvas: CanvasItem, pose: int, rect: Rect2, blink: float) -> void:
 	if blink <= .01: return
 	var factor := rect.size/Vector2(384,512)
 	for far in [false,true]:

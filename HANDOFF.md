@@ -1,5 +1,14 @@
 # Pocket Dojo local handoff
 
+## Demo polish: size, Run, frame-by-frame direction - December 1, 2026
+
+- User direction: true frame-by-frame animation only. Breathing/blink that reads like a stretching rubber band, and stills slid around like "a cutout attached to a motor", are rejected. A mesh-warp "living cutout" layer was prototyped this pass and removed before commit. Do not reintroduce warps, whole-sprite bob/tilt/scale or procedural eyelids on gameplay screens. Stack for new frames: Blender, Photoshop, Unreal. Full frame list/format: `source_art/FRAME_ANIMATION_BRIEF.md`.
+- `frame_player.gd` plays drawn frame sets from `art/frames/<fighter>/animation.json` (per-frame holds in 60 Hz ticks, shared canvas, registered soles) in the arena (idle/step/guard/quick/heavy/hit), Quest floor (Blue Guard idle/walk/run, enemy idle/guard) and Fighter Room (`room_idle`). Without a set, the still drawing is held. The web export now includes `art/frames/*.json`.
+- Gameplay screens no longer cycle Blue Guard's breathing drawings or draw the lid overlay (user called it rubbery). Motion Lab keeps both as the study/inspection tool and its browser checks.
+- Sizes: `fighter_scale.gd` matches every fighter's eye-to-sole height to Blue Guard's registered movement scale (`SIZE` holds per-fighter overrides; all 1.0). Quest previously drew Office ~20% larger. The arena backdrop is now cover-fit (no stretch).
+- Quest: Run (hold Shift or the touch Run toggle) at ~250 units/s vs. the planted walk (shuffle now 0.30 s). It cycles existing movement drawings until drawn `run` frames exist. Crates slide the player along instead of sticking, entities are depth-sorted, the crate and exits are drawn properly, landing dust, enemies face Blue Guard, a short FIGHT! beat precedes encounters, the name tag sits above the rival. Quest bouts now support held Step/Back like CPU bouts.
+- `tools/capture_motion.gd` (run without --headless) saves review screenshots to `test-results/motion/`. 156 native checks pass; browser smoke and Quest walkthroughs passed.
+
 ## Harbor Quest foundation - December 1, 2026
 
 - New direction: single-player versus CPU dungeon/quest runner with strength/endurance bonus rounds. Preserve the approved illustrated character style and likenesses, four profiles, pet-like Fighter Room, combat timing, movement art and training work. No character rebuild or 3D substitution. Godot remains the primary game; Blender may supply environments/props/reference and OpenBOR remains the separate experiment.

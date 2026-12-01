@@ -3,9 +3,12 @@ extends Control
 const Bout = preload("res://bout.gd")
 const Motion = preload("res://motion_study.gd")
 const MovementArt = preload("res://movement_art.gd")
+const FramePlayer = preload("res://frame_player.gd")
 var blue_guard := false
+## Roster name; a drawn "room_idle" frame set plays here when it exists.
+var fighter_name := ""
+var portrait
 var motion_art
-var idle_clock = Motion.new()
 
 var accent: Color
 var art: Texture2D
@@ -20,6 +23,9 @@ var animated_gap := 3.0
 
 func _ready() -> void:
 	if blue_guard: motion_art = MovementArt.new()
+	if not fighter_name.is_empty():
+		portrait = FramePlayer.new(fighter_name)
+		portrait.play("room_idle")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 	custom_minimum_size.y = 250
@@ -27,7 +33,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
-	idle_clock.tick(delta)
+	if portrait != null: portrait.tick(delta)
 	if bout != null:
 		if bout.player.hp < last_player_hp:
 			player_flash = 0.24
@@ -61,10 +67,13 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, platform_radius, 0, TAU, 80, Color(accent, 0.75), 3, true)
 	draw_set_transform(Vector2.ZERO)
 	if bout == null:
-		if blue_guard and motion_art != null:
+		if portrait != null and portrait.frame() != null:
+			# Drawn room idle frames share one canvas, so the scale stays constant.
+			draw_fighter(portrait.frame(), Vector2(center, floor_y), size.x * 0.74, 0.0)
+		elif blue_guard and motion_art != null:
 			var fixed_scale := minf((floor_y-20)/480.0,size.x*.74/384.0)
 			var rect := Rect2(Vector2(center-192*fixed_scale,floor_y-480*fixed_scale),Vector2(384,512)*fixed_scale)
-			motion_art.draw_pose(self,Motion.idle_pose(elapsed),rect,idle_clock.blink())
+			draw_texture_rect(motion_art.frames[0],rect,false)
 		else:
 			draw_fighter(art, Vector2(center, floor_y), size.x * 0.74, 0.0)
 		return

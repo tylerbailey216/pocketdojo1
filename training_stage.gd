@@ -71,7 +71,7 @@ func _draw() -> void:
 		for trail in 3:
 			draw_arc(Vector2(x+115,155),58+trail*6,-1.3,.55,24,Color(.6,.88,1,fade*(.38-trail*.09)),3-trail*.7,true)
 	if drill.action_time < 0:
-		motion_art.draw_pose(self,Motion.idle_pose(elapsed),rect,idle_clock.blink())
+		draw_texture_rect(motion_art.frames[0],rect,false)
 	else:
 		draw_texture_rect(frames[index],rect,false)
 	# A floor ring keeps charge progress legible without tinting the character.

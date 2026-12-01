@@ -241,6 +241,50 @@ func run_checks() -> void:
 		for obstacle in floor_test.obstacles:
 			doors_clear=doors_clear and not obstacle.grow(38).has_point(destination)
 	check(doors_clear,"Quest doorway triggers remain clear of crate collision")
+	var Scale=load("res://fighter_scale.gd")
+	var same_size:=absf((480.0-134.0)*FighterStep.SCALE-Scale.BODY_HEIGHT)<.01
+	for fighter_name in main.ROSTER:
+		same_size=same_size and absf(Scale.eye_height(fighter_name,load("res://arena.gd").SPRITES[fighter_name])-Scale.BODY_HEIGHT)<.5
+	check(same_size,"Every fighter shares Blue Guard's eye-to-sole body height")
+	var FramePlayer=load("res://frame_player.gd")
+	var manifest:={"canvas":[384,512],"eye_y":134,"sole_y":480,"actions":{
+		"idle":{"loop":true,"frames":[["res://art/movement_2d/pose_00.png",4],["res://art/movement_2d/pose_01.png",6]]},
+		"quick":{"next":"idle","frames":[["res://art/movement_2d/pose_04.png",3],["res://art/movement_2d/pose_05.png",2]]}}}
+	DirAccess.make_dir_recursive_absolute("user://frame_check")
+	var manifest_file:=FileAccess.open("user://frame_check/animation.json",FileAccess.WRITE)
+	manifest_file.store_string(JSON.stringify(manifest))
+	manifest_file.close()
+	var drawn=FramePlayer.new("Blue Guard","user://frame_check/")
+	drawn.play("idle")
+	var first: Texture2D=drawn.frame()
+	drawn.tick(3.0/60)
+	var held: bool=drawn.frame()==first
+	drawn.tick(1.5/60)
+	var advanced: bool=drawn.frame()!=first
+	drawn.tick(6.0/60)
+	check(held and advanced and drawn.frame()==first,"Drawn frames hold for their tick counts, then loop")
+	drawn.play("quick")
+	drawn.tick(5.5/60)
+	check(drawn.action=="idle","A finished one-shot drawn action hands back to idle")
+	check(absf(drawn.rect(Vector2.ZERO).size.y*(480-134)/512.0-Scale.BODY_HEIGHT)<.01,"Drawn frame sets use the shared body height")
+	var missing=FramePlayer.new("Nobody")
+	check(not missing.play("idle") and missing.frame()==null,"Fighters without drawn frames fall back to their still drawing")
+	floor_test.obstacles.clear()
+	floor_test.feet=Vector2(150,600)
+	floor_test.touch=Vector2.RIGHT
+	for i in 60: floor_test._physics_process(1.0/60)
+	var walked: float=floor_test.feet.x-150
+	floor_test.touch=Vector2.ZERO
+	for i in 30: floor_test._physics_process(1.0/60)
+	floor_test.feet=Vector2(150,600)
+	floor_test.run_toggle=true
+	floor_test.touch=Vector2.RIGHT
+	for i in 60: floor_test._physics_process(1.0/60)
+	var sprinted: float=floor_test.feet.x-150
+	check(walked>25 and sprinted>walked*4 and floor_test.running,"Quest run covers ground several times faster than the planted walk")
+	floor_test.touch=Vector2.ZERO
+	floor_test._physics_process(1.0/60)
+	check(not floor_test.running and floor_test.settled_pose==11,"Releasing run settles into the stance drawing")
 	var blink_inspection=MotionStudy.new()
 	blink_inspection.inspect_blink=true
 	blink_inspection.tick(.8)

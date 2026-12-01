@@ -15,6 +15,7 @@ const QuestFloor = preload("res://quest_floor.gd")
 var quest
 var quest_floor
 var quest_active := false
+var quest_run_toggle := false
 const ROSTER = ["Office", "Panther", "Blue Guard", "Pink"]
 const STYLES = ["Fast striker", "Power striker", "Long reach", "All-rounder"]
 const ART = [
@@ -167,6 +168,7 @@ func show_home(message: String = "") -> void:
 	stage.accent = accent
 	stage.art = ART[fighter_index]
 	stage.blue_guard = fighter_index == 2
+	stage.fighter_name = ROSTER[fighter_index]
 	layout.add_child(stage)
 	label(layout, "%s XP     /     %s of 3 Energy" % [xp, energy], 19)
 	bar(layout, energy, 3, accent)
@@ -281,7 +283,9 @@ func _process(_delta: float) -> void:
 	if quest_active:
 		state["screen"]="quest_bout" if bout!=null else "quest"
 		state["quest"]=quest.snapshot()
-		if quest_floor!=null: state["quest_position"]=[quest_floor.feet.x,quest_floor.feet.y]
+		if quest_floor!=null:
+			state["quest_position"]=[quest_floor.feet.x,quest_floor.feet.y]
+			state["quest_running"]=quest_floor.running
 	var browser_window = JavaScriptBridge.get_interface("window")
 	browser_window.__pocketDojoQA = JavaScriptBridge.get_interface("JSON").parse(JSON.stringify(state))
 
@@ -336,6 +340,12 @@ func start_bout() -> void:
 	readout.custom_minimum_size.y = 87
 	controls = HBoxContainer.new()
 	layout.add_child(controls)
+	add_combat_buttons()
+	label(layout, "Hold Step / Back or Left / Right to shuffle.\nHeavy reaches farther; Guard then Quick to counter.", 16)
+	exit_button = button(layout, "Leave Bout", show_home.bind("Back from the arena."))
+	update_bout()
+
+func add_combat_buttons() -> void:
 	for action in ["Back", "Step", "Guard", "Quick", "Heavy"]:
 		var control := button(controls, action, queue_action.bind(action))
 		if action in ["Back","Step"]:
@@ -343,9 +353,6 @@ func start_bout() -> void:
 			control.button_down.connect(func(): held_step=action)
 			control.button_up.connect(func():
 				if held_step==action: held_step="")
-	label(layout, "Hold Step / Back or Left / Right to shuffle.\nHeavy reaches farther; Guard then Quick to counter.", 16)
-	exit_button = button(layout, "Leave Bout", show_home.bind("Back from the arena."))
-	update_bout()
 
 func queue_action(action: String) -> void:
 	pending_action = action
@@ -438,7 +445,13 @@ func show_quest_room() -> void:
 			if quest_floor!=null: quest_floor.touch=entry[1])
 		key.button_up.connect(func():
 			if quest_floor!=null: quest_floor.touch=Vector2.ZERO)
-	label(layout,"Arrows / WASD · Touch arrows to walk\nCrates block movement. Red exits are locked.",14)
+	var run_key:=button(pad,"Run: On" if quest_run_toggle else "Run: Off",func(): pass,quest_run_toggle)
+	quest_floor.run_toggle=quest_run_toggle
+	run_key.pressed.connect(func():
+		quest_run_toggle=not quest_run_toggle
+		if quest_floor!=null: quest_floor.run_toggle=quest_run_toggle
+		run_key.text="Run: On" if quest_run_toggle else "Run: Off")
+	label(layout,"Arrows / WASD to walk · hold Shift or tap Run to sprint\nCrates block movement. Red exits are locked.",14)
 	button(layout,"Save & Return to Dojo",show_home.bind("Quest checkpoint saved. Resume from Quest Mode."))
 
 func start_quest_encounter() -> void:
@@ -463,8 +476,7 @@ func start_quest_bout(opponent: String) -> void:
 	readout.custom_minimum_size.y=87
 	controls=HBoxContainer.new()
 	layout.add_child(controls)
-	for action in ["Back","Step","Guard","Quick","Heavy"]:
-		button(controls,action,queue_action.bind(action))
+	add_combat_buttons()
 	label(layout,"Arrows: range · J Quick · K Heavy · G Guard\nChampion: evade the planted windup, then counter.",15)
 	exit_button=button(layout,"Withdraw to Dojo",show_home.bind("Encounter not cleared. Resume at the last checkpoint."))
 	update_bout()
