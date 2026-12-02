@@ -292,5 +292,30 @@ func run_checks() -> void:
 	blink_inspection.inspect_blink=false
 	check(blink_inspection.blink()<1,"Releasing blink inspection returns to the independent blink clock")
 	main.show_home()
+	var office_frames=FramePlayer.new("Office")
+	check(office_frames.has("idle") and office_frames.has("quick") and office_frames.has("hit"),"Office loads real illustrated idle, quick and hit actions")
+	office_frames.sample_ticks("quick",6)
+	var driving: bool=office_frames.index==1
+	office_frames.sample_ticks("quick",7)
+	check(driving and office_frames.index==2,"Office drive precedes contact on the existing seven-tick Quick")
+	var office_arena=load("res://arena.gd").new()
+	office_arena.bout=Bout.new(12,"Blue Guard","Office")
+	office_arena.bout.cpu.hp=75
+	office_arena.bout.cpu_delay=99999
+	office_arena.bout.gap=1
+	office_arena.size=Vector2(444,345)
+	root.add_child(office_arena)
+	office_arena.set_process(false)
+	office_arena._process(0)
+	check(office_arena.players[1].action=="idle" and office_arena.hit_pulse[1]==0,"Lower quest starting HP does not trigger a false hit reaction")
+	office_arena.bout.act(office_arena.bout.cpu,"Quick")
+	for i in 7:
+		office_arena.bout.tick()
+		office_arena._process(1.0/60)
+	check(office_arena.bout.player.hp==92 and office_arena.players[1].index==2,"Office punch drawing and damage land on the same simulation tick")
+	office_arena.bout.cpu.hp-=8
+	office_arena._process(1.0/60)
+	check(office_arena.players[1].action=="hit","Damage switches Office to her drawn hit reaction")
+	office_arena.queue_free()
 	print("Playability checks finished; failures: ", failures)
 	quit(1 if failures else 0)

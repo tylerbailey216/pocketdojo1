@@ -28,6 +28,7 @@ const fs = require('node:fs');
     await click('Quest Mode · Harbor');
     await click('New Harbor Run');
     await page.waitForFunction(()=>window.__pocketDojoQA?.screen==='quest');
+    await page.waitForFunction(()=>window.__pocketDojoQA?.quest_enemy_action==='idle' && window.__pocketDojoQA.quest_enemy_frame>0);
     fs.mkdirSync('test-results',{recursive:true});
     await page.screenshot({path:'test-results/quest-entry.png'});
     // Touch a direction, release, then keyboard navigation into the sentry.

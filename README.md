@@ -25,6 +25,8 @@ Open `project.godot` in Godot 4, let the editor import the art, then press F6 wi
 
 ## First session
 
+Office now has illustrated idle/blink, Quick and hit-reaction frames in Quest and combat. Visit Quest Mode to meet the animated sentry. The original Fighter Room portrait remains in place until its separate front-facing idle is drawn. Sources, exact generation prompts and export instructions are in [Office animation notes](source_art/OFFICE_ANIMATION.md).
+
 Open **Motion Lab** beside Rest/CPU Bout for the five-second Blue Guard movement benchmark. Replay or scrub the drawn breath, step and settle; use Step Now (Space), independent Blink (B), and Guides to inspect planted boots. The camera and drawing scale stay fixed, with no flash/shake/audio masking the motion. The lab never changes XP or energy.
 
 Blue Guard's **CPU Bout Step/Back** now uses the drawn shuffle too. Tap or hold the buttons or Left/Right arrows; the current 0.4-second shuffle completes before repeating. Step leads with the front boot; Back leads with the rear boot. Only the moving fighter changes world position. Other fighters still use the earlier travel presentation; attacks remain the current prototype effects.

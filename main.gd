@@ -286,6 +286,9 @@ func _process(_delta: float) -> void:
 		if quest_floor!=null:
 			state["quest_position"]=[quest_floor.feet.x,quest_floor.feet.y]
 			state["quest_running"]=quest_floor.running
+			if quest_floor.enemy_frames!=null:
+				state["quest_enemy_action"]=quest_floor.enemy_frames.action
+				state["quest_enemy_frame"]=quest_floor.enemy_frames.index
 	var browser_window = JavaScriptBridge.get_interface("window")
 	browser_window.__pocketDojoQA = JavaScriptBridge.get_interface("JSON").parse(JSON.stringify(state))
 

@@ -1,0 +1,90 @@
+{
+	"actions": {
+		"hit": {
+			"frames": [
+				[
+					"pose_08.png",
+					3
+				],
+				[
+					"pose_09.png",
+					4
+				],
+				[
+					"pose_10.png",
+					5
+				],
+				[
+					"pose_11.png",
+					4
+				]
+			],
+			"next": "idle"
+		},
+		"idle": {
+			"frames": [
+				[
+					"pose_00.png",
+					38
+				],
+				[
+					"pose_01.png",
+					34
+				],
+				[
+					"pose_00.png",
+					30
+				],
+				[
+					"pose_02.png",
+					3
+				],
+				[
+					"pose_03.png",
+					3
+				],
+				[
+					"pose_02.png",
+					2
+				],
+				[
+					"pose_00.png",
+					24
+				]
+			],
+			"loop": true
+		},
+		"quick": {
+			"frames": [
+				[
+					"pose_04.png",
+					3
+				],
+				[
+					"pose_05.png",
+					4
+				],
+				[
+					"pose_06.png",
+					2
+				],
+				[
+					"pose_07.png",
+					7
+				],
+				[
+					"pose_00.png",
+					8
+				]
+			],
+			"next": "idle"
+		}
+	},
+	"anchor_x": 192,
+	"canvas": [
+		384,
+		512
+	],
+	"eye_y": 134,
+	"sole_y": 480
+}

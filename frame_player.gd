@@ -81,5 +81,16 @@ func frame() -> Texture2D:
 	if action.is_empty(): return null
 	return actions[action].frames[index]
 
+## Sample a simulation-owned one-shot without restarting it during recovery.
+func sample_ticks(action_name: String, ticks: float) -> bool:
+	if not play(action_name): return false
+	var entry: Dictionary=actions[action]
+	index=0
+	held=maxf(0,ticks)
+	while index+1<entry.frames.size() and held>=entry.holds[index]:
+		held-=entry.holds[index]
+		index+=1
+	return true
+
 func rect(feet: Vector2) -> Rect2:
 	return Scale.rect(fighter, canvas, eye, sole, feet, anchor_x)

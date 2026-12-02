@@ -1,5 +1,13 @@
 # Pocket Dojo local handoff
 
+## Office drawn idle, Quick and hit - December 1, 2026
+
+- First additional fighter motion pass: twelve reference-derived 2D Office drawings, preserving purple-black curls, brown skin, blue eyes, suit/skirt, white shirt, gold jewelry and heels. Original reference and portrait files are unchanged. Source sheets/prompts/provenance and scope: `source_art/OFFICE_ANIMATION.md`.
+- `art/frames/office/animation.json` now activates idle/blink in Quest and combat, a four-beat Quick plus restored guard, and a four-pose hit reaction. Native `tools/export_office.gd` slices the cleaned sheet at constant scale, registers the lead sole and keeps exact base lower-body pixels for idle. No sprite stretch or eyelid overlay.
+- Added `FramePlayer.sample_ticks` for simulation-owned one-shots. Office's Quick is sampled from windup/recovery ticks so contact starts with existing seven-tick damage (Counter adapts its eight-tick windup). Move balance, XP, energy and Quest rules are unchanged. Fighters starting with reduced quest HP no longer emit a false hit reaction on arena initialization.
+- Native suite adds actual action loading, drive-before-contact, exact contact/damage agreement, damage-to-hit switching and no false starting hit. `tools/capture_office.gd` renders the real idle/blink, punch sequence and hit poses; reviewed Quest idle, punch contact and recoil at 480 x 854. All 161 checks pass. Retained browser flows and the complete local Quest walkthrough passed with no browser errors; Quest QA explicitly waits for Office's loaded idle to advance. CI and live version must match the committed milestone after deployment.
+- Remaining artwork: Office front-facing room idle, Guard, Heavy and steps; Blue Guard dedicated run/idle; Panther boss motion, then Pink. Do not relabel the combat idle as a front-facing room animation. Geometry/contact spacing and secondary motion can be refined after user visual feedback.
+
 ## Demo polish: size, Run, frame-by-frame direction - December 1, 2026
 
 - User direction: true frame-by-frame animation only. Breathing/blink that reads like a stretching rubber band, and stills slid around like "a cutout attached to a motor", are rejected. A mesh-warp "living cutout" layer was prototyped this pass and removed before commit. Do not reintroduce warps, whole-sprite bob/tilt/scale or procedural eyelids on gameplay screens. Stack for new frames: Blender, Photoshop, Unreal. Full frame list/format: `source_art/FRAME_ANIMATION_BRIEF.md`.

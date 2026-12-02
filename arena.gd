@@ -52,6 +52,7 @@ func initialize_positions() -> void:
 		steps.append(Step.new(positions[i],1.0 if i==0 else -1.0))
 		players.append(FramePlayer.new(fighter.roster_name))
 		players[i].play("idle")
+		previous_hp[i]=fighter.hp
 		legacy_from[i]=positions[i]
 		legacy_to[i]=positions[i]
 
@@ -94,7 +95,12 @@ func _process(delta: float) -> void:
 		var player = players[i]
 		var wanted := action_for(i, fighter)
 		if not player.play(wanted, restart and wanted != "idle"): player.play("idle")
-		player.tick(delta)
+		if wanted=="quick" and fighter.roster_name=="Office" and player.has("quick"):
+			var contact_ticks: int=bout.move_value(fighter,fighter.move,"windup")
+			var age: float=7.0*(1.0-float(fighter.windup)/contact_ticks) if fighter.windup>0 else 7.0+bout.move_value(fighter,fighter.move,"recovery")-fighter.busy
+			player.sample_ticks("quick",age)
+		else:
+			player.tick(delta)
 	# Follow only if world travel reaches the stage edge. Floor seams share this
 	# offset so a camera move cannot masquerade as sliding planted feet.
 	var camera_target := clampf(camera_x,maxf(positions[0],positions[1])-(size.x-64),minf(positions[0],positions[1])-64)
